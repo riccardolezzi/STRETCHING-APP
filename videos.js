@@ -1,0 +1,45 @@
+// Video YouTube per esercizio, in ordine di preferenza. Se uno non si può incorporare l'app passa al successivo, poi all'animazione.
+const VIDEOS = Object.fromEntries(`cav-muro Y1IZXkdPPdw ElrpduJn92Y
+cav-rialzi Uyg2QR1WAq8 4HQ8Am9IuME
+cav-polpaccio YTYQo4WvJHA a_R_wUS4qac
+cav-soleo 0WUfFXqbrmc TXCZ2mv6luU
+fem-slanci 0XvKtEZ4i38 GinuzbN5tbE
+fem-inchino 9ylRcYLSz40 n8Qn7zwpPmk
+fem-cane Wy1W1Ek85G8 3m2GgwN1nKQ
+fem-piega 7p_ksNQIeuY goN4rWbQUn4
+fem-supino Il1L75v6gq0 Wgv6GL5W0ww
+fem-muro XgBP8FNcLRA lL6wF4MQjy8
+fle-allungo Ma2Mpin0Uow XA3psofvSPE
+fle-tallone -dtvAxibgYQ MZqO-mLKNVU
+fle-ponte OUgsJ8-Vi0E bcnun1NjZ1E
+fle-affondo MVNiNwU9sbg qWMXPKLFF2A
+fle-couch fRvDt6mHW60 -n-tUFabdV0
+fle-quad Jb6JEEUGbDY SpuMWv97SvE
+glu-cerchi vybS-uVNrqA 2Ls3yhVMm30
+glu-9090 RkRDMAnAZHw cOX0t7buLkY
+glu-quattro wY8Gd58AHl0 VgjgTGnBkx0
+glu-piccione 19cObcxXZ_c JGEHLp-Bhzc
+glu-petto 5R7eWaNWO3U LugNxxfIdvo
+glu-squat WWQxCJ4TcKc D3zYzIlbjXM
+add-cossack 6JKXuqmAYRI eqIkFLAG3Cc
+add-slanci U3Px6O-4M1E ZdB7CthPaAo
+add-farfalla 4xweyzS7Rno giwBs8Eqq6M
+add-laterale nV3RsHokRqw ghVIyT_0nAY
+add-rana tAR3DWA5NFo ZWqCfEqXipA
+tor-gatto 1Y0YjXS9sKI vuyUwtHl694
+tor-rotazione aFUhPd7cEGk IJhZNTsLf-A
+tor-bambino GRUbJjv8tBs ktQN4lBRh1c
+tor-panca rMoK5VQAcbU PCDYP9gpHWk
+spa-scivolate GkOvo99QzKg SmEu3hTJnTE
+spa-cerchi OV6toXTWzR8 JfJn-e2UYc4
+spa-sbarra 6ZrUNF88TqQ 3CEmHJXbNpc
+spa-laterale 6ybJI7jsAK4 FCbkw3M9LrI
+pet-scapole WJraJbTJY_E dP-6klWqX_o
+pet-aperture AsMMF3YWIIM VlPmrlYZco8
+pet-stipite p50JGS-njR4 rzgPd_ikJEM
+pet-mani UdU4XnU855Q EswbusODZ7o
+pet-asciugamano omeww85Mhkw PVczbUVqAiw
+pol-quattro aXRX1Cq4UeM O5vygZz5Q6U
+pol-cerchi IJvS9bYl_cs wRSk1_C6yOM
+pol-dorso gMl9dFSOehs LPw6XB61I24
+pol-dita cOYA0cTIwzM oQpskjE937M`.split('\n').map(l => { const [k, ...v] = l.split(' '); return [k, v]; }));

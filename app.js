@@ -9,6 +9,7 @@ const store = {
 let tests = store.get('tests', []), sessions = store.get('sessions', []);
 let cfg = { kind: 'daily', sport: 'calcio', dur: { daily: 15, pre: 7, post: 7 }, eq: ['muro', 'terra', 'rialzo', 'sbarra'], off: [], video: true, voce: true, ...store.get('cfg', {}) };
 let swaps = {}, draft = store.get('draft', null)?.ver == 2 ? store.get('draft') : null, zoneF = 'tutte', typeF = 'tutti', find = '';
+delete cfg.dlink;
 const saveCfg = () => store.set('cfg', cfg);
 navigator.storage?.persist?.().catch(() => {});
 // Aperta dall'icona sulla Home oppure in una scheda del browser. In Safari i dati di un sito poco usato si possono cancellare, nell'app sulla Home no
@@ -100,20 +101,18 @@ const V = {
         return `<div class="zone"><h3><span>${ZONES[z]}</span><span class="mute">${dp == null ? '' : (dp > 0 ? '+' : '') + dp}</span></h3>${s.insieme ? bar('Insieme', s.sx, '#3f87c9') : bar('Sinistra', s.sx, '#3f87c9') + bar('Destra', s.dx, 'var(--mat)')}${s.parts.length > 1 || s.parts[0].t.deg || s.parts[0].t.cm ? `<ul class="parts">${s.parts.map(partLine).join('')}</ul>` : ''}${s.dolore ? '<p class="hot">Dolore segnalato: zona esclusa dai flussi. Se non passa, falla vedere a un fisioterapista.</p>' : Math.abs(df) >= 15 ? `<p class="mute" style="margin:6px 0 0">${df > 0 ? 'Sinistra più rigida: riceve più tempo.' : 'Destra più rigida: riceve più tempo.'}</p>` : ''}</div>`; }).join('')}${testScores(l).squat ? `<div class="zone"><h3><span>Squat a braccia alte</span></h3>${bar('Insieme', testScores(l).squat.sx, 'var(--mat)')}<p class="mute" style="margin:6px 0 0">${rawOf(TESTS.find(t => t.k == 'squat'), l.v.squat.sx)} dal muro. Mette insieme caviglie, anche, busto e spalle. Non entra nel totale.</p></div>` : ''}` : '<div class="note"><b>Qui vedrai le tue zone</b><p class="mute">Fai il primo test per avere punteggi e differenza tra sinistra e destra.</p><button class="alt" data-act="go" data-v="test">Vai al test</button></div>' + tempo}
       ${sessions.length ? '<h2>Ultime sessioni</h2>' : ''}<ul>${sessions.slice(-8).reverse().map(s => `<li class="ex"><span style="flex:1"><b>${label(s)}</b><span class="mute">${day(s.at)}, ${Math.max(1, Math.round(s.secs / 60))} min</span></span>${del('session', s.at)}</li>`).join('')}</ul>
       ${tests.length ? `<h2>Test fatti</h2><ul>${tests.slice().reverse().map(t => `<li class="ex"><span style="flex:1"><b>${total(zoneScores(t))} su 100</b><span class="mute">${day(t.at)}</span></span>${del('test', t.at)}</li>`).join('')}</ul>` : ''}
-      <h2>I tuoi dati</h2><p class="mute">Si salvano da soli dopo ogni sessione e ogni test, solo su questo telefono. <span id="prot"></span></p><p class="mute">Salva una copia prima di togliere l’icona o cambiare telefono.</p><div class="row"><button class="alt" data-act="backup">Salva una copia</button><button class="alt" data-act="restore">Ripristina una copia</button></div><div class="ricky"><span class="tag attivo">Solo per Ricky</span>${cfg.diario && cfg.dlink && !cambiaLink ? `${manda()}<button class="mute piccolo" data-act="dcambia">Cambia indirizzo</button>` : `<label class="ck"><input type="checkbox" id="diario"${cfg.diario ? ' checked' : ''}>Diario personale: manda lì le sessioni di stretching</label>${cfg.diario ? `<label class="dlab" for="dlink">Indirizzo del diario<input id="dlink" type="url" inputmode="url" autocapitalize="off" autocomplete="off" spellcheck="false" placeholder="https://claude.ai/artifact/…" value="${esc(cfg.dlink || '')}"></label><p class="mute">Incollalo una volta sola: resta salvato su questo telefono.</p><button class="alt" data-act="dsalva">Salva indirizzo</button>` : ''}`}</div><input type="file" id="file" accept=".json,application/json" hidden></div>`;
+      <h2>I tuoi dati</h2><p class="mute">Si salvano da soli dopo ogni sessione e ogni test, solo su questo telefono. <span id="prot"></span></p><p class="mute">Salva una copia prima di togliere l’icona o cambiare telefono.</p><div class="row"><button class="alt" data-act="backup">Salva una copia</button><button class="alt" data-act="restore">Ripristina una copia</button></div><details class="ricky"><summary><span class="tag attivo">Solo per Ricky</span></summary>${manda()}</details><input type="file" id="file" accept=".json,application/json" hidden></div>`;
     if ($('#chart')) { drawChart(); }
     $('#file').onchange = restore;
-    if ($('#diario')) $('#diario').onchange = e => { cfg.diario = e.target.checked; saveCfg(); route(1); };
     navigator.storage?.persisted?.().then(ok => { if (ok && $('#prot')) $('#prot').textContent = 'Il telefono conferma che non li cancellerà per fare spazio.'; }).catch(() => {});
   } };
 const rawOf = (t, v) => t.cm ? String(v).replace('.', ',') + ' cm' : t.deg ? v + '°' : '';
 const partLine = s => `<li><span>${s.t.name || 'Prova della prima versione'}</span><span>${s.sx == s.dx ? s.sx : s.sx + ' e ' + s.dx}${s.t.cm || s.t.deg ? ` <small>(${rawOf(s.t, s.raw.sx)}, ${rawOf(s.t, s.raw.dx)})</small>` : ''}</span></li>`;
 // Ultime 30 sessioni nell'indirizzo, dopo il #: per ognuna inizio, secondi, tipo e numero di esercizi, in base 36
-const diarioUrl = () => cfg.dlink + '#sess-' + sessions.slice(-30).map(s => [Math.round(s.at).toString(36), Math.round(s.secs).toString(36), s.kind == 'daily' ? 'd' : (s.kind == 'pre' ? 'p' : 'o') + ({ corsa: 'r', calcio: 'c', calisthenics: 'k' }[s.sport] || ''), (s.ex || []).length.toString(36)].join('-')).join('-');
-// Il diario usa l'inizio per non duplicare. Il link si vede solo a chi ha salvato il proprio indirizzo
-let cambiaLink = false;
+const diarioUrl = () => 'https://claude.ai/artifact/KDhYJGjXdP8mKx6fD211NM#sess-' + sessions.slice(-30).map(s => [Math.round(s.at).toString(36), Math.round(s.secs).toString(36), s.kind == 'daily' ? 'd' : (s.kind == 'pre' ? 'p' : 'o') + ({ corsa: 'r', calcio: 'c', calisthenics: 'k' }[s.sport] || ''), (s.ex || []).length.toString(36)].join('-')).join('-');
+// Diario privato: si apre solo con l'account del proprietario, che ha chiesto di mettere qui l'indirizzo. Il diario usa l'inizio della sessione per non duplicare
 const manda = () => `<a class="go manda" target="_blank" rel="noopener" href="${esc(diarioUrl())}">Manda al diario</a>`;
-document.addEventListener('click', e => { if (e.target.closest('.manda') && !sessions.length) { e.preventDefault(); toast('Non ci sono ancora sessioni'); } });
+document.addEventListener('click', e => { if (!e.target.closest('.manda')) return; if (!sessions.length) { e.preventDefault(); toast('Non ci sono ancora sessioni'); } else if (!cfg.diario) { cfg.diario = true; saveCfg(); } });
 const label = s => s.kind == 'daily' ? 'Ogni giorno' : `${s.kind == 'pre' ? 'Pre' : 'Post'} ${esc(s.sport || '')}`;
 const bar = (t, v, c) => `<div class="bar"><span>${t}</span><i style="--w:${v}%;--c:${c}"></i><b>${v}</b></div>`;
 const del = (k, at) => `<button class="swap" data-act="del" data-k="${k}" data-v="${Number(at)}">Elimina</button>`;
@@ -313,7 +312,7 @@ function finish(full) {
   if (r.seen.size && r.done >= 45) { sessions.push({ at: r.at, kind: r.kind, sport: r.kind == 'daily' ? null : r.sport, secs: r.done, ex: [...r.seen] }); store.set('sessions', sessions); swaps = {}; toast('Sessione salvata'); }
   if (!full) return closeOver();
   beep(660, .2); setTimeout(() => beep(990, .4), 220); say('Finito. Bel lavoro.');
-  over.className = ''; over.innerHTML = `<div class="stage" style="padding-top:calc(48px + env(safe-area-inset-top))"><h1>Finito</h1><svg id="hero" aria-hidden="true"></svg></div><div class="in"><p style="margin:20px 0">${plural(Math.max(1, Math.round(r.done / 60)), 'minuto', 'minuti')}, ${plural(r.seen.size, 'esercizio', 'esercizi')}.</p>${cfg.diario && cfg.dlink && sessions.length ? manda() + '<button class="alt" style="width:100%" data-act="close">Chiudi</button>' : '<button class="go" data-act="close">Chiudi</button>'}</div>`;
+  over.className = ''; over.innerHTML = `<div class="stage" style="padding-top:calc(48px + env(safe-area-inset-top))"><h1>Finito</h1><svg id="hero" aria-hidden="true"></svg></div><div class="in"><p style="margin:20px 0">${plural(Math.max(1, Math.round(r.done / 60)), 'minuto', 'minuti')}, ${plural(r.seen.size, 'esercizio', 'esercizi')}.</p>${cfg.diario && sessions.length ? manda() + '<button class="alt" style="width:100%" data-act="close">Chiudi</button>' : '<button class="go" data-act="close">Chiudi</button>'}</div>`;
   animate($('#over #hero'), exById['tor-bambino'], false);
 }
 document.addEventListener('visibilitychange', () => { if (document.hidden) { pause(true); stopM(); } });
@@ -362,12 +361,6 @@ const A = {
   opt: (v, b) => setVal(b.dataset.k, +v),
   step(v, b) { const t = TESTS[draft.i], k = b.dataset.k; setVal(k, (draft.v[t.k][k] ?? Math.round(rng(t)[1] / 2)) + +v); },
   del(v, b) { if (!b.dataset.sure) { b.dataset.sure = 1; b.textContent = 'Sicuro?'; b.classList.add('hot'); return; } if (b.dataset.k == 'test') { tests = tests.filter(t => t.at != v); store.set('tests', tests); } else { sessions = sessions.filter(t => t.at != v); store.set('sessions', sessions); } route(1); },
-  dcambia() { cambiaLink = true; route(1); },
-  dsalva() {
-    const u = $('#dlink').value.trim().replace(/[?#].*$/, '');
-    if (!/^https:\/\/claude\.ai\/artifact\/[\w\/-]+$/.test(u)) return toast('Deve iniziare con https://claude.ai/artifact/');
-    cfg.dlink = u; if (saveCfg()) toast('Indirizzo salvato'); cambiaLink = false; route(1);
-  },
   backup() { saveFile(`mobilita-${ymd(new Date(), '-')}.json`, 'application/json', JSON.stringify({ app: 'mobilita', riassunto: summary().split('\n'), tempo: minuti(), tests, sessions }, null, 1)); }, restore() { $('#file').click(); },
   ics() { const d = new Date(last().at); d.setDate(d.getDate() + 30); const e = new Date(d); e.setDate(e.getDate() + 1); saveFile('prossimo-test.ics', 'text/calendar', ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Mobilita//IT', 'BEGIN:VEVENT', `UID:test-${last().at}@mobilita`, `DTSTAMP:${new Date().toISOString().replace(/[-:]|\.\d+/g, '')}`, `DTSTART;VALUE=DATE:${ymd(d)}`, `DTEND;VALUE=DATE:${ymd(e)}`, 'SUMMARY:Test di mobilità', 'BEGIN:VALARM', 'ACTION:DISPLAY', 'DESCRIPTION:Test di mobilità', 'TRIGGER:PT9H', 'END:VALARM', 'END:VEVENT', 'END:VCALENDAR'].join('\r\n')); } };
 document.addEventListener('click', e => { const b = e.target.closest('[data-act]'); if (b) A[b.dataset.act](b.dataset.v, b); });

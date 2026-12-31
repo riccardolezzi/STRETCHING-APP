@@ -37,4 +37,4 @@ Confrontati testo, disegno e fotogrammi del video per le 13 prove e i 179 eserci
 - Colori: petrolio scuro, blu acciaio, arancione. Variabili in `style.css`, colori della figura in `figure.js`.
 - Tempo di stretching: `minuti()` somma le sessioni salvate per settimana (dal lunedì), mese e anno. Nel file di "Salva una copia" ci sono `riassunto` e `tempo`, solo da leggere: il ripristino usa `tests` e `sessions` e li ricalcola.
 - `data3.js`: per ogni esercizio com'è fatto bene, trucchi da evitare e dove si sente (tira, lavora, preme, movimento). Obbligatorio per ogni esercizio nuovo. La voce legge dove si sente e poi i trucchi, uno alla volta (`frasi`).
-- Con l'indirizzo del diario salvato ('cfg.dlink', solo sul telefono, mai nel codice) c'è "Manda al diario": link con le ultime 30 sessioni dopo '#sess-' ('diarioUrl').
+- Tendina "Solo per Ricky" in Progressi: "Manda al diario" apre il diario privato del proprietario con le ultime 30 sessioni dopo `#sess-` (`diarioUrl`). In "Finito" il pulsante compare solo dopo il primo tocco su quel telefono (`cfg.diario`).

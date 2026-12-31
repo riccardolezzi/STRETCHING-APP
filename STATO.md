@@ -1,0 +1,21 @@
+# Stato del progetto
+
+App web di mobilità: test ogni 30 giorni, flussi da 8/15/22 minuti sulle zone più rigide, sessioni prima e dopo lo sport da 3/7/15 minuti. HTML, CSS e JavaScript senza build. Ogni push su `main` aggiorna la pagina.
+
+## File
+- `data.js`: zone, 44 esercizi con animazione disegnata, sport, 9 prove del test.
+- `data2.js`: 135 esercizi in una tabella, senza animazione (si vedono solo col video).
+- `videos.js`: per ogni esercizio i tratti YouTube `video:inizio:fine` in secondi.
+- `flow.js`: punteggi e costruzione dei flussi. Blocchi da 60 o 120 secondi, anche per lato.
+- `app.js`: schermate, lettore, allenamento guidato, dati salvati sul telefono.
+- `figure.js`: figura animata. `sw.js`: uso senza internet, cambiare il nome della cache a ogni versione.
+
+## Scelte
+- Testi originali. I video si mostrano solo col lettore ufficiale di YouTube e non si scaricano.
+- Il lato sinistro lavora sempre almeno quanto il destro. Se è più rigido di 15 punti fa 2 minuti contro 1.
+- Il codice è pubblico: niente dati personali qui dentro.
+
+## Da fare
+1. Lato da curare scelto da ogni persona (sinistro, destro, nessuno), al posto della regola fissa e nei testi di `data.js` e `data2.js`.
+2. Altri esercizi, verso i 300.
+3. Staccarsi da YouTube: aggiungere a `videos.js` la possibilità di usare un file video proprio, un esercizio alla volta.

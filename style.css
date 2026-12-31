@@ -17,7 +17,7 @@ button,input,textarea{font:inherit;color:inherit}button{cursor:pointer;border:0;
 .stage .seg{background:#5b2453;margin-bottom:0}.stage .seg [aria-pressed=true]{background:#fff4f1;color:#3b1235}
 .chips{display:flex;flex-wrap:wrap;gap:8px}.chips button{min-height:44px;padding:0 14px;border-radius:22px;border:1.5px solid var(--line)}.chips [aria-pressed=true]{background:var(--act);color:var(--acton);border-color:transparent}
 ul{list-style:none;margin:0;padding:0}.ex{display:flex;align-items:center;gap:12px;padding:10px 0;border-bottom:1px solid var(--line)}.ex>.open{flex:1;display:flex;align-items:center;gap:12px;text-align:left;min-height:64px}
-.thumb{width:76px;height:64px;border-radius:10px;background:var(--stage);flex:none;overflow:hidden}.ex b{display:block;line-height:1.25}
+.thumb{object-fit:cover;width:76px;height:64px;border-radius:10px;background:var(--stage);flex:none;overflow:hidden}.ex b{display:block;line-height:1.25}
 .swap{min-height:44px;padding:0 10px;color:var(--mute);font-weight:600;font-size:14px}
 .note{background:var(--soft);border-radius:14px;padding:14px 16px;margin:16px 0}.note .go{margin-top:10px}
 nav{display:flex;border-top:1px solid var(--line);background:var(--bg);padding-bottom:env(safe-area-inset-bottom)}nav a{flex:1;text-align:center;padding:15px 0;color:var(--mute);text-decoration:none;font-weight:600;font-size:14.5px}nav a[aria-current]{color:var(--ink);box-shadow:inset 0 3px var(--mat)}
@@ -41,3 +41,5 @@ textarea{width:100%;min-height:90px;border-radius:12px;border:1.5px solid var(--
 #toast{position:fixed;left:50%;bottom:90px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:12px;z-index:9;opacity:0;pointer-events:none;transition:opacity .2s;width:max-content;max-width:88vw}#toast.on{opacity:1}
 @media(orientation:landscape) and (max-height:520px){#over.play{flex-direction:row;flex-wrap:wrap}.play .top,.prog{flex:0 0 100%}.media{width:50%;max-height:none;align-self:start}.pbody{flex:0 0 50%;height:calc(100% - 140px)}.ctl{flex:0 0 100%;padding-top:4px}.ctl button{min-height:44px}.time{font-size:60px}}
 @media(prefers-reduced-motion:reduce){#toast{transition:none}}
+
+#find{width:100%;min-height:48px;margin-top:14px;padding:0 14px;border-radius:12px;border:1.5px solid var(--line);background:var(--soft);font-size:16px;-webkit-appearance:none;appearance:none}

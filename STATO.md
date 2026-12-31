@@ -35,3 +35,4 @@ Confrontati testo, disegno e fotogrammi del video per le 13 prove e i 179 eserci
 - Le prove col telefono si fanno 3 volte di fila per lato (`VOLTE`), poi vale la media; le singole misure restano in `v.m`. Se distano più di 10 gradi l'app consiglia di rifarle. Prove in cm o a occhio: una volta sola.
 - `evita` in ogni prova: i trucchi che migliorano il numero senza più mobilità. Si leggono e la voce li ripete durante il movimento.
 - Colori: petrolio scuro, blu acciaio, arancione. Variabili in `style.css`, colori della figura in `figure.js`.
+- Tempo di stretching: `minuti()` somma le sessioni salvate per settimana (dal lunedì), mese e anno. Nel file di "Salva una copia" ci sono `riassunto` e `tempo`, solo da leggere: il ripristino usa `tests` e `sessions` e li ricalcola.

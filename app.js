@@ -40,22 +40,20 @@ function animate(svg, ex, mirror) {
 
 const V = {
   oggi() {
-    const f = flow(), d = dueIn(), Z = zoneScores(last()), first = f.items.map(i => exById[i.id]).sort((a, b) => !!b.k - !!a.k)[0];
+    const f = flow(), d = dueIn(), Z = zoneScores(last());
     const zs = [...new Set(f.items.map(i => exById[i.id].z))].sort((a, b) => need(Z[b]) - need(Z[a])).slice(0, 3).map(z => ZONES[z].toLowerCase());
     const title = { daily: 'Stretch di oggi', pre: 'Pre ' + cfg.sport, post: 'Post ' + cfg.sport }[cfg.kind];
-    view.innerHTML = `<div class="stage"><h1>${title}</h1>${seg('kind', cfg.kind, [['daily', 'Ogni giorno'], ['pre', 'Pre'], ['post', 'Post']])}<svg id="hero" aria-hidden="true"></svg></div><div class="in">
+    view.innerHTML = `<div class="stage"><h1>${title}</h1>${seg('kind', cfg.kind, [['daily', 'Ogni giorno'], ['pre', 'Pre'], ['post', 'Post']])}</div><div class="in">
       ${cfg.kind != 'daily' ? seg('sport', cfg.sport, Object.entries(SPORT).map(([k, s]) => [k, s.name])) : ''}
       ${seg('dur', cfg.dur[cfg.kind], DUR[cfg.kind].map(m => [m, m + ' min']))}
+      <h2 class="sub">Cosa hai a disposizione</h2><div class="chips">${[['terra', 'Posso stare a terra'], ['muro', 'Muro o palo'], ['rialzo', 'Panca o divano'], ['sbarra', 'Sbarra'], ['elastico', 'Elastico'], ['rullo', 'Rullo di gomma'], ['palla', 'Palla dura'], ['bastone', 'Bastone o scopa'], ['peso', 'Peso o zaino']].map(([k, t]) => `<button data-act="eq" data-v="${k}" aria-pressed="${cfg.eq.includes(k)}">${t}</button>`).join('')}</div>
       ${f.items.length ? `<button class="go" data-act="start">Inizia</button><p class="mute" style="margin:10px 0 0;text-align:center">${plural(f.secs / 60, 'minuto', 'minuti')} di esercizi, circa ${Math.round(f.all / 60)} con i cambi${f.secs < cfg.dur[cfg.kind] * 60 ? '. Con questi filtri non ce ne sono di più' : ''}.</p>` : '<div class="note">Con questi filtri non resta nessun esercizio. Aggiungi qualcosa a “Cosa hai a disposizione”.</div>'}
       ${!last() ? `<div class="note"><b>Fai il primo test</b><p class="mute">Servono circa 25 minuti e un metro. Finché non lo fai, il flusso è uguale per tutte le zone.</p><button class="alt" data-act="go" data-v="test">Vai al test</button></div>`
         : d <= 0 ? `<div class="note"><b>È ora di rifare il test</b><p class="mute">Sono passati ${30 - d} giorni dall’ultimo.</p><button class="alt" data-act="go" data-v="test">Vai al test</button></div>`
         : `<p class="mute" style="margin-top:14px">Dà più spazio a: ${zs.join(', ')}. Prossimo test tra ${plural(d, 'giorno', 'giorni')}.</p>`}
       ${cfg.kind == 'pre' ? '<p class="mute" style="margin-top:14px">Solo movimenti: le posizioni tenute oltre 60 secondi per muscolo subito prima di allenarsi tolgono un po’ di forza.</p>' : ''}
       ${cfg.kind == 'post' ? '<p class="mute" style="margin-top:14px">Posizioni tenute, respiro lento. Fermati a un tiro medio, mai al dolore.</p>' : ''}
-      <ul>${f.items.map((i, n) => { const e = exById[i.id]; return `<li class="ex"><button class="open" data-act="info" data-v="${e.id}">${icon(e)}<span><b>${e.name}</b><span class="mute">${ZONES[e.z]}<br>${tag(e)}${secs(i)}</span></span></button>${i.alts ? `<button class="swap" data-act="swap" data-v="${i.from}" aria-label="Cambia ${e.name}">Cambia</button>` : ''}</li>`; }).join('')}</ul>
-      <details id="eq"${eqOpen ? ' open' : ''}><summary>Cosa hai a disposizione</summary><div class="chips">${[['terra', 'Posso stare a terra'], ['muro', 'Muro o palo'], ['rialzo', 'Panca o divano'], ['sbarra', 'Sbarra'], ['elastico', 'Elastico'], ['rullo', 'Rullo di gomma'], ['palla', 'Palla dura'], ['bastone', 'Bastone o scopa'], ['peso', 'Peso o zaino']].map(([k, t]) => `<button data-act="eq" data-v="${k}" aria-pressed="${cfg.eq.includes(k)}">${t}</button>`).join('')}</div></details></div>`;
-    if (first) animate($('#hero'), first, first.s);
-    $('#eq').ontoggle = e => eqOpen = e.target.open;
+      <ul>${f.items.map((i, n) => { const e = exById[i.id]; return `<li class="ex"><button class="open" data-act="info" data-v="${e.id}">${icon(e)}<span><b>${e.name}</b><span class="mute">${ZONES[e.z]}<br>${tag(e)}${secs(i)}</span></span></button>${i.alts ? `<button class="swap" data-act="swap" data-v="${i.from}" aria-label="Cambia ${e.name}">Cambia</button>` : ''}</li>`; }).join('')}</ul></div>`;
   },
   test() {
     if (draft) return testStep();
@@ -81,19 +79,18 @@ const V = {
   },
   progressi() {
     const l = last(), p = tests[tests.length - 2], Z = zoneScores(l), P = zoneScores(p), T = total(Z), TP = total(P);
-    const wk = sessions.filter(s => s.at > Date.now() - 30 * DAY), mins = Math.round(wk.reduce((s, x) => s + x.secs, 0) / 60);
+    const M = minuti(), oggi = [['Questa settimana', M.settimane[chiavi(Date.now())[0]]], ['Questo mese', M.mesi[chiavi(Date.now())[1]]], ['Quest’anno', M.anni[chiavi(Date.now())[2]]]];
+    const tempo = `<h2>Tempo di stretching</h2><dl class="tempo">${oggi.map(([t, x]) => `<div><dt>${t}</dt><dd>${ore(x?.minuti || 0)}</dd><dd class="mute">${plural(x?.sessioni || 0, 'sessione', 'sessioni')}</dd></div>`).join('')}</dl>`;
     view.innerHTML = `<div class="in"><h1 style="padding-top:calc(22px + env(safe-area-inset-top));margin-bottom:14px">Progressi</h1>
       ${l ? `<p><span class="big">${T}</span> su 100${p ? `, ${T - TP >= 0 ? '+' : ''}${T - TP} rispetto a prima` : ''}</p>${tests.length > 1 ? '<svg class="chart" id="chart" role="img" aria-label="Punteggio totale nel tempo"></svg>' : '<p class="mute">Dal secondo test vedrai qui l’andamento.</p>'}
-      <h2>Zone, dalla più rigida</h2>${Object.keys(Z).sort((a, b) => Z[a].avg - Z[b].avg).map(z => { const s = Z[z], df = s.dx - s.sx, dp = P[z] ? Math.round(s.avg - P[z].avg) : null;
-        return `<div class="zone"><h3><span>${ZONES[z]}</span><span class="mute">${dp == null ? '' : (dp > 0 ? '+' : '') + dp}</span></h3>${s.insieme ? bar('Insieme', s.sx, '#3f87c9') : bar('Sinistra', s.sx, '#3f87c9') + bar('Destra', s.dx, 'var(--mat)')}${s.parts.length > 1 || s.parts[0].t.deg || s.parts[0].t.cm ? `<ul class="parts">${s.parts.map(partLine).join('')}</ul>` : ''}${s.dolore ? '<p class="hot">Dolore segnalato: zona esclusa dai flussi. Se non passa, falla vedere a un fisioterapista.</p>' : Math.abs(df) >= 10 ? `<p class="mute" style="margin:6px 0 0">${df > 0 ? 'Sinistra più rigida: riceve più tempo.' : 'Destra più rigida: stesso tempo sui due lati, così il sinistro non resta indietro.'}</p>` : ''}</div>`; }).join('')}${testScores(l).squat ? `<div class="zone"><h3><span>Squat a braccia alte</span></h3>${bar('Insieme', testScores(l).squat.sx, 'var(--mat)')}<p class="mute" style="margin:6px 0 0">${rawOf(TESTS.find(t => t.k == 'squat'), l.v.squat.sx)} dal muro. Mette insieme caviglie, anche, busto e spalle. Non entra nel totale.</p></div>` : ''}` : '<div class="note"><b>Qui vedrai le tue zone</b><p class="mute">Fai il primo test per avere punteggi e differenza tra sinistra e destra.</p><button class="alt" data-act="go" data-v="test">Vai al test</button></div>'}
-      <h2>Ultimi 30 giorni</h2><p>${plural(wk.length, 'sessione', 'sessioni')}, ${plural(mins, 'minuto', 'minuti')}.</p>
-      <ul>${sessions.slice(-8).reverse().map(s => `<li class="ex"><span style="flex:1"><b>${label(s)}</b><span class="mute">${day(s.at)}, ${Math.max(1, Math.round(s.secs / 60))} min</span></span>${del('session', s.at)}</li>`).join('')}</ul>
+      ${tempo}<h2>Zone, dalla più rigida</h2>${Object.keys(Z).sort((a, b) => Z[a].avg - Z[b].avg).map(z => { const s = Z[z], df = s.dx - s.sx, dp = P[z] ? Math.round(s.avg - P[z].avg) : null;
+        return `<div class="zone"><h3><span>${ZONES[z]}</span><span class="mute">${dp == null ? '' : (dp > 0 ? '+' : '') + dp}</span></h3>${s.insieme ? bar('Insieme', s.sx, '#3f87c9') : bar('Sinistra', s.sx, '#3f87c9') + bar('Destra', s.dx, 'var(--mat)')}${s.parts.length > 1 || s.parts[0].t.deg || s.parts[0].t.cm ? `<ul class="parts">${s.parts.map(partLine).join('')}</ul>` : ''}${s.dolore ? '<p class="hot">Dolore segnalato: zona esclusa dai flussi. Se non passa, falla vedere a un fisioterapista.</p>' : Math.abs(df) >= 15 ? `<p class="mute" style="margin:6px 0 0">${df > 0 ? 'Sinistra più rigida: riceve più tempo.' : 'Destra più rigida: riceve più tempo.'}</p>` : ''}</div>`; }).join('')}${testScores(l).squat ? `<div class="zone"><h3><span>Squat a braccia alte</span></h3>${bar('Insieme', testScores(l).squat.sx, 'var(--mat)')}<p class="mute" style="margin:6px 0 0">${rawOf(TESTS.find(t => t.k == 'squat'), l.v.squat.sx)} dal muro. Mette insieme caviglie, anche, busto e spalle. Non entra nel totale.</p></div>` : ''}` : '<div class="note"><b>Qui vedrai le tue zone</b><p class="mute">Fai il primo test per avere punteggi e differenza tra sinistra e destra.</p><button class="alt" data-act="go" data-v="test">Vai al test</button></div>' + tempo}
+      ${sessions.length ? '<h2>Ultime sessioni</h2>' : ''}<ul>${sessions.slice(-8).reverse().map(s => `<li class="ex"><span style="flex:1"><b>${label(s)}</b><span class="mute">${day(s.at)}, ${Math.max(1, Math.round(s.secs / 60))} min</span></span>${del('session', s.at)}</li>`).join('')}</ul>
       ${tests.length ? `<h2>Test fatti</h2><ul>${tests.slice().reverse().map(t => `<li class="ex"><span style="flex:1"><b>${total(zoneScores(t))} su 100</b><span class="mute">${day(t.at)}</span></span>${del('test', t.at)}</li>`).join('')}</ul>` : ''}
-      <h2>I tuoi dati</h2><p class="mute">Restano solo su questo telefono. Fai una copia ogni tanto, soprattutto prima di cambiare telefono.</p><div class="row"><button class="alt" data-act="copy">Copia riassunto per il coach</button><button class="alt" data-act="backup">Salva una copia</button><button class="alt" data-act="restore">Ripristina una copia</button></div><input type="file" id="file" accept=".json,application/json" hidden></div>`;
+      <h2>I tuoi dati</h2><p class="mute">Restano solo su questo telefono. Fai una copia ogni tanto, soprattutto prima di cambiare telefono.</p><div class="row"><button class="alt" data-act="backup">Salva una copia</button><button class="alt" data-act="restore">Ripristina una copia</button></div><input type="file" id="file" accept=".json,application/json" hidden></div>`;
     if ($('#chart')) { drawChart(); }
     $('#file').onchange = restore;
   } };
-let eqOpen = false;
 const rawOf = (t, v) => t.cm ? String(v).replace('.', ',') + ' cm' : t.deg ? v + '°' : '';
 const partLine = s => `<li><span>${s.t.name || 'Prova della prima versione'}</span><span>${s.sx == s.dx ? s.sx : s.sx + ' e ' + s.dx}${s.t.cm || s.t.deg ? ` <small>(${rawOf(s.t, s.raw.sx)}, ${rawOf(s.t, s.raw.dx)})</small>` : ''}</span></li>`;
 const label = s => s.kind == 'daily' ? 'Ogni giorno' : `${s.kind == 'pre' ? 'Pre' : 'Post'} ${esc(s.sport || '')}`;
@@ -297,9 +294,18 @@ function finish(full) {
 document.addEventListener('visibilitychange', () => { if (document.hidden) { pause(true); stopM(); } });
 
 // Dati
+// Tempo di esercizio per settimana (dal lunedì), mese e anno, ricavato dalle sessioni salvate
+const chiavi = at => { const d = new Date(at), l = new Date(d.getFullYear(), d.getMonth(), d.getDate() - (d.getDay() + 6) % 7); return [ymd(l, '-'), ymd(d, '-').slice(0, 7), String(d.getFullYear())]; };
+function minuti() {
+  const r = { settimane: {}, mesi: {}, anni: {} };
+  for (const s of sessions) chiavi(s.at).forEach((k, i) => { const x = Object.values(r)[i][k] ??= { minuti: 0, sessioni: 0 }; x.minuti += s.secs / 60; x.sessioni++; });
+  for (const g of Object.values(r)) for (const x of Object.values(g)) x.minuti = Math.round(x.minuti);
+  return r;
+}
+const ore = m => m < 60 ? m + ' min' : `${Math.floor(m / 60)} h${m % 60 ? ` ${m % 60} min` : ''}`;
 function summary() {
-  const l = last(), Z = zoneScores(l), wk = sessions.filter(s => s.at > Date.now() - 30 * DAY);
-  return (l ? `Test di mobilità del ${day(l.at)}: ${total(Z)}/100\n` + Object.entries(Z).map(([z, s]) => `- ${ZONES[z]}: ${s.insieme ? s.sx : `sinistra ${s.sx}, destra ${s.dx}`}${s.dolore ? ' (dolore)' : ''}`).join('\n') + '\nProve:\n' + Object.values(testScores(l)).map(s => `- ${s.t.name || ZONES[s.t.z]}: ${s.t.one || s.t.insieme ? s.sx : `sinistra ${s.sx}, destra ${s.dx}`}${rng(s.t) ? ` (${s.t.one ? rawOf(s.t, s.raw.sx) : rawOf(s.t, s.raw.sx) + ', ' + rawOf(s.t, s.raw.dx)})` : ''}`).join('\n') : 'Nessun test ancora.') + `\nStretching ultimi 30 giorni: ${plural(wk.length, 'sessione', 'sessioni')}, ${Math.round(wk.reduce((s, x) => s + x.secs, 0) / 60)} minuti.`;
+  const l = last(), Z = zoneScores(l), M = minuti(), K = chiavi(Date.now()), riga = (t, x) => `\n- ${t}: ${ore(x?.minuti || 0)}, ${plural(x?.sessioni || 0, 'sessione', 'sessioni')}`;
+  return (l ? `Test di mobilità del ${day(l.at)}: ${total(Z)}/100\n` + Object.entries(Z).map(([z, s]) => `- ${ZONES[z]}: ${s.insieme ? s.sx : `sinistra ${s.sx}, destra ${s.dx}`}${s.dolore ? ' (dolore)' : ''}`).join('\n') + '\nProve:\n' + Object.values(testScores(l)).map(s => `- ${s.t.name || ZONES[s.t.z]}: ${s.t.one || s.t.insieme ? s.sx : `sinistra ${s.sx}, destra ${s.dx}`}${rng(s.t) ? ` (${s.t.one ? rawOf(s.t, s.raw.sx) : rawOf(s.t, s.raw.sx) + ', ' + rawOf(s.t, s.raw.dx)})` : ''}`).join('\n') : 'Nessun test ancora.') + '\nTempo di stretching:' + riga('Questa settimana', M.settimane[K[0]]) + riga('Questo mese', M.mesi[K[1]]) + riga('Quest’anno', M.anni[K[2]]);
 }
 function saveFile(name, type, text) { const a = document.createElement('a'), u = URL.createObjectURL(new Blob([text], { type })); a.href = u; a.download = name; document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(u), 6e4); }
 const pad = n => String(n).padStart(2, '0'), ymd = (d, s = '') => d.getFullYear() + s + pad(d.getMonth() + 1) + s + pad(d.getDate());
@@ -331,8 +337,7 @@ const A = {
   opt: (v, b) => setVal(b.dataset.k, +v),
   step(v, b) { const t = TESTS[draft.i], k = b.dataset.k; setVal(k, (draft.v[t.k][k] ?? Math.round(rng(t)[1] / 2)) + +v); },
   del(v, b) { if (!b.dataset.sure) { b.dataset.sure = 1; b.textContent = 'Sicuro?'; b.classList.add('hot'); return; } if (b.dataset.k == 'test') { tests = tests.filter(t => t.at != v); store.set('tests', tests); } else { sessions = sessions.filter(t => t.at != v); store.set('sessions', sessions); } route(1); },
-  copy() { navigator.clipboard.writeText(summary()).then(() => toast('Copiato: incollalo nella chat del progetto'), () => toast('Copia non riuscita')); },
-  backup() { saveFile(`mobilita-${ymd(new Date(), '-')}.json`, 'application/json', JSON.stringify({ app: 'mobilita', tests, sessions })); }, restore() { $('#file').click(); },
+  backup() { saveFile(`mobilita-${ymd(new Date(), '-')}.json`, 'application/json', JSON.stringify({ app: 'mobilita', riassunto: summary().split('\n'), tempo: minuti(), tests, sessions }, null, 1)); }, restore() { $('#file').click(); },
   ics() { const d = new Date(last().at); d.setDate(d.getDate() + 30); const e = new Date(d); e.setDate(e.getDate() + 1); saveFile('prossimo-test.ics', 'text/calendar', ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Mobilita//IT', 'BEGIN:VEVENT', `UID:test-${last().at}@mobilita`, `DTSTAMP:${new Date().toISOString().replace(/[-:]|\.\d+/g, '')}`, `DTSTART;VALUE=DATE:${ymd(d)}`, `DTEND;VALUE=DATE:${ymd(e)}`, 'SUMMARY:Test di mobilità', 'BEGIN:VALARM', 'ACTION:DISPLAY', 'DESCRIPTION:Test di mobilità', 'TRIGGER:PT9H', 'END:VALARM', 'END:VEVENT', 'END:VCALENDAR'].join('\r\n')); } };
 document.addEventListener('click', e => { const b = e.target.closest('[data-act]'); if (b) A[b.dataset.act](b.dataset.v, b); });
 function route(keep) {

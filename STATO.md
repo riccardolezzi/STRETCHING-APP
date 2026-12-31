@@ -13,6 +13,7 @@ App web di mobilità: test ogni 30 giorni, flussi da 8/15/22 minuti sulle zone p
 ## Scelte
 - Testi originali. I video si mostrano solo col lettore ufficiale di YouTube e non si scaricano.
 - Il lato sinistro lavora sempre almeno quanto il destro. Se è più rigido di 15 punti fa 2 minuti contro 1.
+- Ogni esercizio è attivo, passivo o massaggio (`typeOf` in `data2.js`).
 - Il codice è pubblico: niente dati personali qui dentro.
 
 ## Da fare

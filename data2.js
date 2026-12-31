@@ -139,3 +139,6 @@ YP411fLqsrQ|Gomito a terra in affondo|glu|ds|1||In affondo basso, avvicina il go
   if (f.includes('d')) e.d = 1; if (f.includes('s')) e.s = 1;
   EX.push(e); exById[e.id] = e;
 }
+// Tipo di lavoro. Attivo: i muscoli creano il movimento o spingono. Passivo: si resta fermi e rilassati. Massaggio: rullo o palla.
+const PUSH = ['y-lFNw0nrXgxY', 'y-wQrI-KPWreI', 'y-o_zHULzdHEk', 'y-gYNO3OYWkpE']; // tenuti, ma con i muscoli che lavorano
+const typeOf = e => e.id != 'y-LhXnteEjnbw' && (e.eq || []).some(q => q == 'rullo' || q == 'palla') ? 'massaggio' : e.d || PUSH.includes(e.id) ? 'attivo' : 'passivo';

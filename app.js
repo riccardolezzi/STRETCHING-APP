@@ -8,12 +8,14 @@ const store = {
   set(k, v) { try { v == null ? localStorage.removeItem('mob.' + k) : localStorage.setItem('mob.' + k, JSON.stringify(v)); return true; } catch { toast('Questo browser non sta salvando i dati'); return false; } } };
 let tests = store.get('tests', []), sessions = store.get('sessions', []);
 let cfg = { kind: 'daily', sport: 'calcio', dur: { daily: 15, pre: 7, post: 7 }, eq: ['muro', 'terra', 'rialzo', 'sbarra'], off: [], video: true, voce: true, ...store.get('cfg', {}) };
-let swaps = {}, draft = store.get('draft', null), zoneF = 'tutte', find = '';
+let swaps = {}, draft = store.get('draft', null), zoneF = 'tutte', typeF = 'tutti', find = '';
 const saveCfg = () => store.set('cfg', cfg);
 navigator.storage?.persist?.().catch(() => {});
 
 let tT; function toast(m) { const t = $('#toast'); t.textContent = m; t.classList.add('on'); clearTimeout(tT); tT = setTimeout(() => t.classList.remove('on'), 3200); }
 const day = t => new Date(t).toLocaleDateString('it-IT', { day: 'numeric', month: 'short', year: 'numeric' });
+const TYPE = { attivo: { name: 'Attivo', many: 'Attivi', cue: 'muoviti', what: 'Sono i tuoi muscoli a creare il movimento.' }, passivo: { name: 'Passivo', many: 'Passivi', cue: 'tieni e respira', what: 'Resta fermo e rilassati: ti allungano il peso del corpo o un appoggio.' }, massaggio: { name: 'Massaggio', many: 'Massaggi', cue: 'premi piano', what: 'Premi sul muscolo con il rullo o la palla, senza forzare.' } };
+const tag = e => `<span class="tag ${typeOf(e)}">${TYPE[typeOf(e)].name}</span> `;
 const plural = (n, a, b) => n + ' ' + (n == 1 ? a : b);
 const last = () => tests[tests.length - 1];
 const dueIn = () => { const l = last(); if (!l) return null; const a = new Date(l.at), b = new Date(); a.setHours(0, 0, 0, 0); b.setHours(0, 0, 0, 0); return 30 - Math.round((b - a) / DAY); };
@@ -50,7 +52,7 @@ const V = {
         : `<p class="mute" style="margin-top:14px">Dà più spazio a: ${zs.join(', ')}. Prossimo test tra ${plural(d, 'giorno', 'giorni')}.</p>`}
       ${cfg.kind == 'pre' ? '<p class="mute" style="margin-top:14px">Solo movimenti: le posizioni tenute oltre 60 secondi per muscolo subito prima di allenarsi tolgono un po’ di forza.</p>' : ''}
       ${cfg.kind == 'post' ? '<p class="mute" style="margin-top:14px">Posizioni tenute, respiro lento. Fermati a un tiro medio, mai al dolore.</p>' : ''}
-      <ul>${f.items.map((i, n) => { const e = exById[i.id]; return `<li class="ex"><button class="open" data-act="info" data-v="${e.id}">${icon(e)}<span><b>${e.name}</b><span class="mute">${ZONES[e.z]}<br>${secs(i)}</span></span></button>${i.alts ? `<button class="swap" data-act="swap" data-v="${i.from}" aria-label="Cambia ${e.name}">Cambia</button>` : ''}</li>`; }).join('')}</ul>
+      <ul>${f.items.map((i, n) => { const e = exById[i.id]; return `<li class="ex"><button class="open" data-act="info" data-v="${e.id}">${icon(e)}<span><b>${e.name}</b><span class="mute">${ZONES[e.z]}<br>${tag(e)}${secs(i)}</span></span></button>${i.alts ? `<button class="swap" data-act="swap" data-v="${i.from}" aria-label="Cambia ${e.name}">Cambia</button>` : ''}</li>`; }).join('')}</ul>
       <details id="eq"${eqOpen ? ' open' : ''}><summary>Cosa hai a disposizione</summary><div class="chips">${[['terra', 'Posso stare a terra'], ['muro', 'Muro o palo'], ['rialzo', 'Panca o divano'], ['sbarra', 'Sbarra'], ['elastico', 'Elastico'], ['rullo', 'Rullo di gomma'], ['palla', 'Palla dura'], ['bastone', 'Bastone o scopa'], ['peso', 'Peso o zaino']].map(([k, t]) => `<button data-act="eq" data-v="${k}" aria-pressed="${cfg.eq.includes(k)}">${t}</button>`).join('')}</div></details></div>`;
     if (first) animate($('#hero'), first, first.s);
     $('#eq').ontoggle = e => eqOpen = e.target.open;
@@ -69,11 +71,11 @@ const V = {
   },
   esercizi() {
     view.innerHTML = `<div class="in"><h1 style="padding-top:calc(22px + env(safe-area-inset-top));margin-bottom:14px">Esercizi</h1><div class="chips">${[['tutte', 'Tutte'], ...Object.entries(ZONES)].map(([k, t]) => `<button data-act="zone" data-v="${k}" aria-pressed="${k == zoneF}">${t}</button>`).join('')}</div>
-      <input type="search" id="find" placeholder="Cerca un esercizio" aria-label="Cerca un esercizio" value="${esc(find)}"><p class="mute" id="found" style="margin:8px 0 0"></p><ul id="exlist"></ul></div>`;
+      ${seg('type', typeF, [['tutti', 'Tutti'], ...Object.entries(TYPE).map(([k, t]) => [k, t.many])])}<input type="search" id="find" placeholder="Cerca un esercizio" aria-label="Cerca un esercizio" value="${esc(find)}"><p class="mute" id="found" style="margin:8px 0 0"></p><ul id="exlist"></ul></div>`;
     const plain = t => t.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
-    const draw = () => { const w = plain(find).split(/\s+/).filter(Boolean), L = EX.filter(e => (zoneF == 'tutte' || e.z == zoneF) && w.every(x => plain(e.name + ' ' + ZONES[e.z] + ' ' + (e.eq || []).join(' ')).includes(x)));
+    const draw = () => { const w = plain(find).split(/\s+/).filter(Boolean), L = EX.filter(e => (zoneF == 'tutte' || e.z == zoneF) && (typeF == 'tutti' || typeOf(e) == typeF) && w.every(x => plain(e.name + ' ' + ZONES[e.z] + ' ' + (e.eq || []).join(' ')).includes(x)));
       $('#found').textContent = L.length ? plural(L.length, 'esercizio', 'esercizi') : 'Nessun esercizio trovato. Prova con un’altra parola o un’altra zona.';
-      $('#exlist').innerHTML = L.map(e => `<li class="ex"><button class="open" data-act="info" data-v="${e.id}">${icon(e)}<span><b>${e.name}</b><span class="mute">${ZONES[e.z]}, ${e.d ? 'in movimento' : 'tenuto'}${cfg.off.includes(e.id) ? '<br><span class="hot">Escluso dai flussi</span>' : ''}</span></span></button></li>`).join(''); };
+      $('#exlist').innerHTML = L.map(e => `<li class="ex"><button class="open" data-act="info" data-v="${e.id}">${icon(e)}<span><b>${e.name}</b><span class="mute">${ZONES[e.z]}<br>${tag(e)}${e.s ? 'un lato alla volta' : ''}${cfg.off.includes(e.id) ? '<br><span class="hot">Escluso dai flussi</span>' : ''}</span></span></button></li>`).join(''); };
     $('#find').oninput = e => { find = e.target.value; draw(); }; draw();
   },
   progressi() {
@@ -165,7 +167,7 @@ let sheet = null;
 function info(id) {
   const e = exById[id], off = cfg.off.includes(id);
   over.className = ''; over.hidden = false; over.scrollTop = 0;
-  over.innerHTML = `<div class="top"><button data-act="close">Chiudi</button><button data-act="vid">${vidBtn()}</button></div><div class="media"></div><div class="in"><h1 style="margin:18px 0 6px">${e.name}</h1><p class="mute">${ZONES[e.z]}, ${e.d ? 'in movimento' : 'tenuto'}${e.s ? ', un lato alla volta' : ''}</p>${e.eq?.length ? `<p class="mute">Serve: ${e.eq.map(q => EQ[q]).join(', ')}.</p>` : ''}<p>${e.how}</p><p><b>Attenzione:</b> ${e.watch}</p><p class="mute"><a href="https://www.youtube.com/watch?v=${VIDEOS[id][0].id}" target="_blank" rel="noopener">Apri il video intero su YouTube</a></p><details><summary>Correggi il tratto del video</summary><p class="mute">Scorri il video, poi scegli dove deve iniziare e finire. Vale solo su questo telefono.</p><input type="range" id="scrub" min="0" max="1" step="0.1" value="0" aria-label="Punto del video"><p id="cutinfo" class="mute"></p><div class="row" style="margin-bottom:16px"><button class="alt" data-act="cuta">Inizia qui</button><button class="alt" data-act="cutb">Finisci qui</button><button class="alt" data-act="cut0">Ripristina</button></div></details><button class="alt" data-act="off" data-v="${id}">${off ? 'Rimetti nei flussi' : 'Non propormelo più'}</button></div>`;
+  over.innerHTML = `<div class="top"><button data-act="close">Chiudi</button><button data-act="vid">${vidBtn()}</button></div><div class="media"></div><div class="in"><h1 style="margin:18px 0 6px">${e.name}</h1><p class="mute">${ZONES[e.z]}${e.s ? ', un lato alla volta' : ''}</p><p>${tag(e)}${TYPE[typeOf(e)].what}</p>${e.eq?.length ? `<p class="mute">Serve: ${e.eq.map(q => EQ[q]).join(', ')}.</p>` : ''}<p>${e.how}</p><p><b>Attenzione:</b> ${e.watch}</p><p class="mute"><a href="https://www.youtube.com/watch?v=${VIDEOS[id][0].id}" target="_blank" rel="noopener">Apri il video intero su YouTube</a></p><details><summary>Correggi il tratto del video</summary><p class="mute">Scorri il video, poi scegli dove deve iniziare e finire. Vale solo su questo telefono.</p><input type="range" id="scrub" min="0" max="1" step="0.1" value="0" aria-label="Punto del video"><p id="cutinfo" class="mute"></p><div class="row" style="margin-bottom:16px"><button class="alt" data-act="cuta">Inizia qui</button><button class="alt" data-act="cutb">Finisci qui</button><button class="alt" data-act="cut0">Ripristina</button></div></details><button class="alt" data-act="off" data-v="${id}">${off ? 'Rimetti nei flussi' : 'Non propormelo più'}</button></div>`;
   sheet = Media(over.querySelector('.media')); sheet.set(e, e.s);
   const d = over.querySelector('details'), sc = $('#scrub'); d.ontoggle = () => { const x = sheet?.time(); if (!d.open) { sheet?.scrub(null); return; } if (!x) { $('#cutinfo').textContent = 'Il video non è attivo.'; return; } sc.max = x.d; sc.value = x.clip.a; cutInfo(x.clip); };
   sc.oninput = () => sheet?.scrub(+sc.value);
@@ -202,7 +204,7 @@ function enter(i, keep) {
   run.end = Date.now() + s.t * 1000; run.left = s.t * 1000; run.beeped = null;
   run.m.set(e, s.side == 'sx');
   $('#pname').textContent = e.name; $('#plato').textContent = s.side ? (s.side == 'sx' ? 'Sinistra' : 'Destra') : '';
-  $('#pph').textContent = s.sw ? 'Cambia lato' : s.prep ? 'Mettiti in posizione' : e.d ? 'Muoviti' : 'Tieni e respira';
+  $('#pph').textContent = s.sw ? 'Cambia lato' : s.prep ? 'Mettiti in posizione' : TYPE[typeOf(e)].name + ': ' + (typeOf(e) == 'attivo' && !e.d ? 'tieni e spingi' : TYPE[typeOf(e)].cue);
   $('#phow').textContent = s.prep ? e.how : e.watch; $('#pn').textContent = `${s.n + 1} di ${run.items.length}`;
   if (s.sw) say('Cambia lato. Destra.'); else if (s.prep) say(e.name + (s.side ? '. Lato sinistro.' : '.')); else beep(880, .3);
   tick(true);
@@ -260,7 +262,7 @@ async function restore(ev) {
 const A = {
   go: v => location.hash = v, kind(v) { cfg.kind = v; swaps = {}; saveCfg(); route(1); }, sport(v) { cfg.sport = v; swaps = {}; saveCfg(); route(1); }, dur(v) { cfg.dur[cfg.kind] = +v; swaps = {}; saveCfg(); route(1); },
   eq(v) { cfg.eq = cfg.eq.includes(v) ? cfg.eq.filter(x => x != v) : [...cfg.eq, v]; swaps = {}; saveCfg(); route(1); },
-  swap(v) { swaps[v] = (swaps[v] || 0) + 1; route(1); }, zone(v) { zoneF = v; route(1); }, info, start, close: closeOver,
+  swap(v) { swaps[v] = (swaps[v] || 0) + 1; route(1); }, zone(v) { zoneF = v; route(1); }, type(v) { typeF = v; route(1); }, info, start, close: closeOver,
   off(v) { cfg.off = cfg.off.includes(v) ? cfg.off.filter(x => x != v) : [...cfg.off, v]; saveCfg(); toast(cfg.off.includes(v) ? 'Escluso dai flussi' : 'Rimesso nei flussi'); closeOver(); },
   vid(v, b) { cfg.video = !cfg.video; saveCfg(); b.textContent = vidBtn(); (run?.m || sheet)?.refresh(); }, voce(v, b) { cfg.voce = !cfg.voce; saveCfg(); b.textContent = cfg.voce ? 'Voce sì' : 'Voce no'; if (!cfg.voce) try { speechSynthesis.cancel(); } catch {} },
   cuta: () => cut('a'), cutb: () => cut('b'), cut0: () => cut('0'),

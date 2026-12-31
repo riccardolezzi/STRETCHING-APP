@@ -43,3 +43,4 @@ textarea{width:100%;min-height:90px;border-radius:12px;border:1.5px solid var(--
 @media(prefers-reduced-motion:reduce){#toast{transition:none}}
 
 #find{width:100%;min-height:48px;margin-top:14px;padding:0 14px;border-radius:12px;border:1.5px solid var(--line);background:var(--soft);font-size:16px;-webkit-appearance:none;appearance:none}
+.tag{display:inline-block;padding:0 8px;border-radius:8px;font-size:13px;font-weight:600;line-height:22px;background:var(--soft);color:var(--ink)}.tag.attivo{background:#e8638c;color:#2a0c26}.tag.passivo{background:#8c5be8;color:#fff}

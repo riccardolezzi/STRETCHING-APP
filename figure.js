@@ -35,23 +35,23 @@ const ln = (a, b, w, c) => `<path d="M${pt(a)}L${pt(b)}" stroke="${c}" stroke-wi
 const mix = (a, b, k) => [a[0] + (b[0] - a[0]) * k, a[1] + (b[1] - a[1]) * k];
 // Busto visto dall'alto: guarda verso l'alto dello schermo, quindi gira a DESTRA; specchiato = SINISTRA. r = gradi di rotazione.
 function drawTop(p) {
-  const S = '#f2bd98', W = '#fff4f1', K = '#8c5be8', L = (x1, y1, x2, y2, w, c) => `<path d="M${x1} ${y1}L${x2} ${y2}" stroke="${c}" stroke-width="${w}"/>`;
-  let o = '<rect x="-32" y="-66" width="64" height="48" rx="5" fill="#8a4a7e"/>';
+  const S = '#f2bd98', W = '#eef3f5', K = '#3f87c9', L = (x1, y1, x2, y2, w, c) => `<path d="M${x1} ${y1}L${x2} ${y2}" stroke="${c}" stroke-width="${w}"/>`;
+  let o = '<rect x="-32" y="-66" width="64" height="48" rx="5" fill="#4f7787"/>';
   for (const s of [-1, 1]) o += L(s * 15, -92, s * 15, -100, 9, S) + L(s * 11, -42, s * 15, -86, 17, K);
-  o += '<rect x="-7.5" y="-92" width="15" height="22" rx="5" fill="#ffd9e3"/><path d="M0 -42V-116" stroke="#fff4f1" stroke-width="1.5" stroke-dasharray="1 5" opacity=".8"/>';
-  o += `<g transform="translate(0 -42) rotate(${q(p.r || 0)})"><ellipse rx="29" ry="13" fill="${W}"/><path d="M18 9.5Q27 6 27 -3" stroke="#ff3d1f" stroke-width="5"/>`;
-  o += '<rect x="-8" y="-47" width="16" height="33" rx="3" fill="#1c0a19" stroke="#ffd9e3" stroke-width="1.5"/><rect x="-5.5" y="-43.5" width="11" height="25" rx="1.5" fill="#6338b4"/>';
+  o += '<rect x="-7.5" y="-92" width="15" height="22" rx="5" fill="#dfe9ed"/><path d="M0 -42V-116" stroke="#eef3f5" stroke-width="1.5" stroke-dasharray="1 5" opacity=".8"/>';
+  o += `<g transform="translate(0 -42) rotate(${q(p.r || 0)})"><ellipse rx="29" ry="13" fill="${W}"/><path d="M18 9.5Q27 6 27 -3" stroke="#ff6a1a" stroke-width="5"/>`;
+  o += '<rect x="-8" y="-47" width="16" height="33" rx="3" fill="#0a1318" stroke="#dfe9ed" stroke-width="1.5"/><rect x="-5.5" y="-43.5" width="11" height="25" rx="1.5" fill="#28608f"/>';
   for (const s of [-1, 1]) o += L(s * 26, -2, s * 24, -17, 11, W) + L(s * 24, -18, s * 10.5, -26, 8, S) + `<circle cx="${s * 9.5}" cy="-27" r="4.5" fill="${S}"/>`;
-  return o + `<path d="M0 -12V-14.5" stroke="${S}" stroke-width="5"/><circle r="12" fill="${S}"/><circle cy="1.5" r="11.5" fill="#2a1020"/></g>`;
+  return o + `<path d="M0 -12V-14.5" stroke="${S}" stroke-width="5"/><circle r="12" fill="${S}"/><circle cy="1.5" r="11.5" fill="#1d1512"/></g>`;
 }
 function drawFig(ex, p) {
   if (ex.sopra) return drawTop(p);
-  const j = joints(p, ex.front), S = '#f2bd98', Sd = '#c98a68', W = '#fff4f1', Wd = '#d9c3cf', K = '#8c5be8', Kd = '#6338b4', H = '#ff3d1f';
+  const j = joints(p, ex.front), S = '#f2bd98', Sd = '#c98a68', W = '#eef3f5', Wd = '#b7c6ce', K = '#3f87c9', Kd = '#28608f', H = '#ff6a1a';
   let o = '';
   for (const e of ex.props || []) {
-    if (e[0] == 'wall') o += `<rect x="${e[1] < 0 ? e[1] - 300 : e[1]}" y="-420" width="300" height="420" fill="#5b2453"/>`;
-    if (e[0] == 'box') o += `<rect x="${e[1]}" y="${-e[3]}" width="${e[2]}" height="${e[3]}" rx="4" fill="#8a4a7e"/>`;
-    if (e[0] == 'bar') o += `<circle cx="${e[1]}" cy="${-e[2]}" r="4.5" fill="#cdb9d8"/><path d="M${e[1]} ${-e[2]}V-420" stroke="#cdb9d8" stroke-width="0"/>`;
+    if (e[0] == 'wall') o += `<rect x="${e[1] < 0 ? e[1] - 300 : e[1]}" y="-420" width="300" height="420" fill="#25414f"/>`;
+    if (e[0] == 'box') o += `<rect x="${e[1]}" y="${-e[3]}" width="${e[2]}" height="${e[3]}" rx="4" fill="#4f7787"/>`;
+    if (e[0] == 'bar') o += `<circle cx="${e[1]}" cy="${-e[2]}" r="4.5" fill="#a9bcc6"/><path d="M${e[1]} ${-e[2]}V-420" stroke="#a9bcc6" stroke-width="0"/>`;
   }
   const foot = (l, a, c) => { const k = l[2], b = [k[0] + Math.cos(rad(a)) * (ex.front ? 5 : 15), k[1] - 2.5 + Math.sin(rad(a)) * (ex.front ? 3 : 15)]; return ln([k[0], k[1] - 2], b, 7.5, c); };
   const leg = (l, a, s, k) => ln(l[1], l[2], 10.5, s) + foot(l, a, s) + ln(l[0], l[1], 15, s) + ln(l[0], mix(l[0], l[1], .62), 18, k);
@@ -63,7 +63,7 @@ function drawFig(ex, p) {
   const head = ln(j.sh, mix(j.sh, j.head, .6), 9, S) + `<circle cx="${q(j.head[0])}" cy="${q(-j.head[1])}" r="11.5" fill="${S}"/>` + hair();
   function hair() {
     const g = Math.atan2(j.head[0] - j.sh[0], j.head[1] - j.sh[1]) * 180 / Math.PI;
-    return `<path transform="translate(${pt(j.head)}) rotate(${q(g)})" d="${ex.front ? 'M-11.5 0A11.5 11.5 0 0 1 11.5 0Q0 -8 -11.5 0Z' : 'M6 -9.8A11.5 11.5 0 1 0 -6 9.8Q-3 -3 6 -9.8Z'}" fill="#2a1020"/>`;
+    return `<path transform="translate(${pt(j.head)}) rotate(${q(g)})" d="${ex.front ? 'M-11.5 0A11.5 11.5 0 0 1 11.5 0Q0 -8 -11.5 0Z' : 'M6 -9.8A11.5 11.5 0 1 0 -6 9.8Q-3 -3 6 -9.8Z'}" fill="#1d1512"/>`;
   }
   const seg = { tn: j.ln, sn: j.ln, tf: j.lf, sf: j.lf, an: j.an, af: j.af, fn: j.an, ff: j.af };
   const hi = (ex.hi || []).map(([k, s, f0 = .15, f1 = .85]) => {
@@ -78,9 +78,9 @@ function drawFig(ex, p) {
   });
   const hf = hi.filter(x => Array.isArray(x) && x[0][1] == 'f' && x[0] != 'to').map(x => x[1]).join('');
   const hn = hi.filter(x => !(Array.isArray(x) && x[0][1] == 'f' && x[0] != 'to')).map(x => Array.isArray(x) ? x[1] : x).join('');
-  const strap = ex.strap == 'foot' ? ln(j.an[2], j.ln[2], 3, '#ffd9e3') : ex.strap == 'hands' ? ln(j.an[2], j.af[2], 3, '#ffd9e3') : '';
+  const strap = ex.strap == 'foot' ? ln(j.an[2], j.ln[2], 3, '#dfe9ed') : ex.strap == 'hands' ? ln(j.an[2], j.af[2], 3, '#dfe9ed') : '';
   // Telefono: nel calzino, o in mano
-  const cell = (c, g) => `<rect transform="translate(${pt(c)}) rotate(${q(g)})" x="-4.5" y="-8" width="9" height="16" rx="2" fill="#1c0a19" stroke="#ffd9e3" stroke-width="1.5"/>`;
+  const cell = (c, g) => `<rect transform="translate(${pt(c)}) rotate(${q(g)})" x="-4.5" y="-8" width="9" height="16" rx="2" fill="#0a1318" stroke="#dfe9ed" stroke-width="1.5"/>`;
   const dirOf = (a, b) => Math.atan2(b[0] - a[0], b[1] - a[1]) * 180 / Math.PI, far = (a, b, k) => { const n = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1; return [b[0] + (b[0] - a[0]) / n * k, b[1] + (b[1] - a[1]) / n * k]; };
   const phone = ex.phone == 'foot' ? cell(mix(j.ln[2], j.ln[1], .22), dirOf(j.ln[2], j.ln[1])) : ex.phone == 'hand' ? cell(far(j.an[1], j.an[2], 7), dirOf(j.an[1], j.an[2])) : '';
   if (ex.front) o += leg(j.lf, j.ga, S, K) + leg(j.ln, j.fa, S, K) + torso() + hf + head + arm(j.af, S, W) + arm(j.an, S, W) + hn + strap + phone;
@@ -109,6 +109,6 @@ function viewBox(ex, mirror) {
   const w = Math.max(x1 - x0, 130), h = Math.max(y1 + 12, 118), cx = (x0 + x1) / 2 * (mirror ? -1 : 1);
   return `${q(cx - w / 2)} ${q(-(h - 12))} ${q(w)} ${q(h)}`;
 }
-const floor = '<rect x="-900" y="0" width="1800" height="600" fill="#e8638c"/>';
+const floor = '<rect x="-900" y="0" width="1800" height="600" fill="#356474"/>';
 const figBody = (ex, p, mirror) => `<g fill="none" stroke-linecap="round" stroke-linejoin="round"${mirror ? ' transform="scale(-1 1)"' : ''}>${ex.top ? floor.replace('y="0"', 'y="-600"').replace('height="600"', 'height="1200"') : floor}${drawFig(ex, p)}</g>`;
 const thumb = (ex, mirror) => { const P = poses(ex); return `<svg class="thumb" viewBox="${viewBox(ex, mirror)}" preserveAspectRatio="xMidYMax meet" aria-hidden="true">${figBody(ex, P[ex.show ?? P.length - 1], mirror)}</svg>`; };

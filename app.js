@@ -42,12 +42,12 @@ const V = {
   oggi() {
     const f = flow(), d = dueIn(), Z = zoneScores(last()), first = f.items.map(i => exById[i.id]).sort((a, b) => !!b.k - !!a.k)[0];
     const zs = [...new Set(f.items.map(i => exById[i.id].z))].sort((a, b) => need(Z[b]) - need(Z[a])).slice(0, 3).map(z => ZONES[z].toLowerCase());
-    const title = { daily: 'Flusso di oggi', pre: 'Prima di ' + sportIt(), post: 'Dopo ' + sportIt() }[cfg.kind];
-    view.innerHTML = `<div class="stage"><h1>${title}</h1>${seg('kind', cfg.kind, [['daily', 'Ogni giorno'], ['pre', 'Prima'], ['post', 'Dopo']])}<svg id="hero" aria-hidden="true"></svg></div><div class="in">
+    const title = { daily: 'Stretch di oggi', pre: 'Pre ' + cfg.sport, post: 'Post ' + cfg.sport }[cfg.kind];
+    view.innerHTML = `<div class="stage"><h1>${title}</h1>${seg('kind', cfg.kind, [['daily', 'Ogni giorno'], ['pre', 'Pre'], ['post', 'Post']])}<svg id="hero" aria-hidden="true"></svg></div><div class="in">
       ${cfg.kind != 'daily' ? seg('sport', cfg.sport, Object.entries(SPORT).map(([k, s]) => [k, s.name])) : ''}
       ${seg('dur', cfg.dur[cfg.kind], DUR[cfg.kind].map(m => [m, m + ' min']))}
       ${f.items.length ? `<button class="go" data-act="start">Inizia</button><p class="mute" style="margin:10px 0 0;text-align:center">${plural(f.secs / 60, 'minuto', 'minuti')} di esercizi, circa ${Math.round(f.all / 60)} con i cambi${f.secs < cfg.dur[cfg.kind] * 60 ? '. Con questi filtri non ce ne sono di più' : ''}.</p>` : '<div class="note">Con questi filtri non resta nessun esercizio. Aggiungi qualcosa a “Cosa hai a disposizione”.</div>'}
-      ${!last() ? `<div class="note"><b>Fai il primo test</b><p class="mute">Servono circa 15 minuti e un metro. Finché non lo fai, il flusso è uguale per tutte le zone.</p><button class="alt" data-act="go" data-v="test">Vai al test</button></div>`
+      ${!last() ? `<div class="note"><b>Fai il primo test</b><p class="mute">Servono circa 25 minuti e un metro. Finché non lo fai, il flusso è uguale per tutte le zone.</p><button class="alt" data-act="go" data-v="test">Vai al test</button></div>`
         : d <= 0 ? `<div class="note"><b>È ora di rifare il test</b><p class="mute">Sono passati ${30 - d} giorni dall’ultimo.</p><button class="alt" data-act="go" data-v="test">Vai al test</button></div>`
         : `<p class="mute" style="margin-top:14px">Dà più spazio a: ${zs.join(', ')}. Prossimo test tra ${plural(d, 'giorno', 'giorni')}.</p>`}
       ${cfg.kind == 'pre' ? '<p class="mute" style="margin-top:14px">Solo movimenti: le posizioni tenute oltre 60 secondi per muscolo subito prima di allenarsi tolgono un po’ di forza.</p>' : ''}
@@ -61,7 +61,7 @@ const V = {
     if (draft) return testStep();
     const l = last(), d = dueIn();
     view.innerHTML = `<div class="stage"><h1>Test di mobilità</h1><svg id="hero" aria-hidden="true"></svg></div><div class="in">
-      <p style="margin-top:18px">${TESTS.length} prove, sinistra e destra separate. Circa 15 minuti. Ti servono un metro, una sedia alta o un tavolo, un letto e calzini lunghi. In ${TESTS.filter(t => t.deg).length} prove l’angolo lo misura il telefono, con i suoi sensori.</p>
+      <p style="margin-top:18px">${TESTS.length} prove, sinistra e destra separate. Circa 25 minuti. Ti servono un metro, una sedia alta o un tavolo, un letto e calzini lunghi. In ${TESTS.filter(t => t.deg).length} prove l’angolo lo misura il telefono: tre volte per lato, poi fa la media.</p>
       <p class="mute">Fallo sempre nelle stesse condizioni: scalzo, stessa ora, dopo 3 minuti di movimento leggero, non subito dopo un allenamento. Prova ogni movimento una volta, poi misura. Fermati se senti dolore.</p>
       ${l ? `<p>Ultimo test: ${day(l.at)}. ${d > 0 ? `Il prossimo è tra ${plural(d, 'giorno', 'giorni')}.` : '<span class="hot">È ora di rifarlo.</span>'}</p>` : ''}
       <button class="go" data-act="teststart">${l ? 'Rifai il test' : 'Inizia il test'}</button>
@@ -85,7 +85,7 @@ const V = {
     view.innerHTML = `<div class="in"><h1 style="padding-top:calc(22px + env(safe-area-inset-top));margin-bottom:14px">Progressi</h1>
       ${l ? `<p><span class="big">${T}</span> su 100${p ? `, ${T - TP >= 0 ? '+' : ''}${T - TP} rispetto a prima` : ''}</p>${tests.length > 1 ? '<svg class="chart" id="chart" role="img" aria-label="Punteggio totale nel tempo"></svg>' : '<p class="mute">Dal secondo test vedrai qui l’andamento.</p>'}
       <h2>Zone, dalla più rigida</h2>${Object.keys(Z).sort((a, b) => Z[a].avg - Z[b].avg).map(z => { const s = Z[z], df = s.dx - s.sx, dp = P[z] ? Math.round(s.avg - P[z].avg) : null;
-        return `<div class="zone"><h3><span>${ZONES[z]}</span><span class="mute">${dp == null ? '' : (dp > 0 ? '+' : '') + dp}</span></h3>${s.insieme ? bar('Insieme', s.sx, '#8c5be8') : bar('Sinistra', s.sx, '#8c5be8') + bar('Destra', s.dx, 'var(--mat)')}${s.parts.length > 1 || s.parts[0].t.deg || s.parts[0].t.cm ? `<ul class="parts">${s.parts.map(partLine).join('')}</ul>` : ''}${s.dolore ? '<p class="hot">Dolore segnalato: zona esclusa dai flussi. Se non passa, falla vedere a un fisioterapista.</p>' : Math.abs(df) >= 10 ? `<p class="mute" style="margin:6px 0 0">${df > 0 ? 'Sinistra più rigida: riceve più tempo.' : 'Destra più rigida: stesso tempo sui due lati, così il sinistro non resta indietro.'}</p>` : ''}</div>`; }).join('')}${testScores(l).squat ? `<div class="zone"><h3><span>Squat a braccia alte</span></h3>${bar('Insieme', testScores(l).squat.sx, 'var(--mat)')}<p class="mute" style="margin:6px 0 0">${rawOf(TESTS.find(t => t.k == 'squat'), l.v.squat.sx)} dal muro. Mette insieme caviglie, anche, busto e spalle. Non entra nel totale.</p></div>` : ''}` : '<div class="note"><b>Qui vedrai le tue zone</b><p class="mute">Fai il primo test per avere punteggi e differenza tra sinistra e destra.</p><button class="alt" data-act="go" data-v="test">Vai al test</button></div>'}
+        return `<div class="zone"><h3><span>${ZONES[z]}</span><span class="mute">${dp == null ? '' : (dp > 0 ? '+' : '') + dp}</span></h3>${s.insieme ? bar('Insieme', s.sx, '#3f87c9') : bar('Sinistra', s.sx, '#3f87c9') + bar('Destra', s.dx, 'var(--mat)')}${s.parts.length > 1 || s.parts[0].t.deg || s.parts[0].t.cm ? `<ul class="parts">${s.parts.map(partLine).join('')}</ul>` : ''}${s.dolore ? '<p class="hot">Dolore segnalato: zona esclusa dai flussi. Se non passa, falla vedere a un fisioterapista.</p>' : Math.abs(df) >= 10 ? `<p class="mute" style="margin:6px 0 0">${df > 0 ? 'Sinistra più rigida: riceve più tempo.' : 'Destra più rigida: stesso tempo sui due lati, così il sinistro non resta indietro.'}</p>` : ''}</div>`; }).join('')}${testScores(l).squat ? `<div class="zone"><h3><span>Squat a braccia alte</span></h3>${bar('Insieme', testScores(l).squat.sx, 'var(--mat)')}<p class="mute" style="margin:6px 0 0">${rawOf(TESTS.find(t => t.k == 'squat'), l.v.squat.sx)} dal muro. Mette insieme caviglie, anche, busto e spalle. Non entra nel totale.</p></div>` : ''}` : '<div class="note"><b>Qui vedrai le tue zone</b><p class="mute">Fai il primo test per avere punteggi e differenza tra sinistra e destra.</p><button class="alt" data-act="go" data-v="test">Vai al test</button></div>'}
       <h2>Ultimi 30 giorni</h2><p>${plural(wk.length, 'sessione', 'sessioni')}, ${plural(mins, 'minuto', 'minuti')}.</p>
       <ul>${sessions.slice(-8).reverse().map(s => `<li class="ex"><span style="flex:1"><b>${label(s)}</b><span class="mute">${day(s.at)}, ${Math.max(1, Math.round(s.secs / 60))} min</span></span>${del('session', s.at)}</li>`).join('')}</ul>
       ${tests.length ? `<h2>Test fatti</h2><ul>${tests.slice().reverse().map(t => `<li class="ex"><span style="flex:1"><b>${total(zoneScores(t))} su 100</b><span class="mute">${day(t.at)}</span></span>${del('test', t.at)}</li>`).join('')}</ul>` : ''}
@@ -96,8 +96,7 @@ const V = {
 let eqOpen = false;
 const rawOf = (t, v) => t.cm ? String(v).replace('.', ',') + ' cm' : t.deg ? v + '°' : '';
 const partLine = s => `<li><span>${s.t.name || 'Prova della prima versione'}</span><span>${s.sx == s.dx ? s.sx : s.sx + ' e ' + s.dx}${s.t.cm || s.t.deg ? ` <small>(${rawOf(s.t, s.raw.sx)}, ${rawOf(s.t, s.raw.dx)})</small>` : ''}</span></li>`;
-const sportIt = () => ({ corsa: 'la corsa', calcio: 'il calcio', calisthenics: 'il calisthenics' })[cfg.sport];
-const label = s => s.kind == 'daily' ? 'Ogni giorno' : `${s.kind == 'pre' ? 'Prima' : 'Dopo'}: ${esc(SPORT[s.sport]?.name || '')}`;
+const label = s => s.kind == 'daily' ? 'Ogni giorno' : `${s.kind == 'pre' ? 'Pre' : 'Post'} ${esc(s.sport || '')}`;
 const bar = (t, v, c) => `<div class="bar"><span>${t}</span><i style="--w:${v}%;--c:${c}"></i><b>${v}</b></div>`;
 const del = (k, at) => `<button class="swap" data-act="del" data-k="${k}" data-v="${Number(at)}">Elimina</button>`;
 function drawChart() {
@@ -114,21 +113,28 @@ function testStep() {
   const i = draft.i, t = TESTS[i], v = draft.v[t.k] ??= {}, ready = v.sx != null && v.dx != null;
   const opts = (k, l) => `<div class="opts">${l.map(([txt, s]) => `<button data-act="opt" data-k="${k}" data-v="${s}" aria-pressed="${v[k] == s}">${txt}</button>`).join('')}</div>`;
   const num = (k, n) => `<div class="cm"><button data-act="step" data-k="${k}" data-v="-${stepBy(t)}" aria-label="Meno">−</button><output id="o-${k}">${show(t, v[k])}</output><button data-act="step" data-k="${k}" data-v="${stepBy(t)}" aria-label="Più">+</button></div>${t.cm ? `<input type="range" id="r-${k}" data-k="${k}" min="${t.cm[0]}" max="${t.cm[1]}" step="0.5" value="${v[k] ?? t.cm[1] / 2}" aria-label="${t.unit}, ${n}">` : ''}`;
-  const one = (k, n) => `<div class="side"><h3>${n}</h3>${t.deg ? `<button class="${v[k] == null ? 'go' : 'alt'} meas" data-act="measure" data-v="${k}">${v[k] == null ? 'Misura col telefono' : 'Misura di nuovo'}</button>${num(k, n)}<details class="eye"><summary>Senza sensori: rispondi a occhio</summary>${opts(k, t.opt)}</details>` : t.cm ? num(k, n) : opts(k, t.opt)}</div>`;
-  view.innerHTML = `<div class="stage"><div class="row" style="justify-content:space-between"><span>Prova ${i + 1} di ${TESTS.length}</span><button data-act="testquit" style="min-height:44px">Esci</button></div><h1 style="padding-bottom:14px">${t.name}</h1></div><div class="media" id="tmedia"></div><div class="in"><div class="row" style="justify-content:space-between;margin-top:12px"><span class="mute" style="flex:1">${t.z ? ZONES[t.z] : 'Prova d’insieme'}</span><button class="alt" data-act="tdraw">${tDraw ? 'Vedi il video' : 'Vedi il disegno'}</button></div><p style="margin-top:12px">${t.how}</p>${!tDraw && VNOTE[t.k] ? `<p class="mute">${VNOTE[t.k]}</p>` : ''}${t.cm ? `<p class="mute">${t.unit}. Usa il cursore o i tasti.</p>` : t.deg ? '<p class="mute">Alza il volume: la voce ti dice quando partire. Il valore è confermato solo se il numero resta uguale per 3 secondi.</p>' : ''}
+  const one = (k, n) => `<div class="side"><h3>${n}</h3>${t.deg ? `<button class="${v[k] == null ? 'go' : 'alt'} meas" data-act="measure" data-v="${k}">${v[k] == null ? 'Misura col telefono' : 'Misura di nuovo'}</button>${num(k, n)}<p class="mute tre" id="t-${k}">${tre(v, k)}</p><details class="eye"><summary>Senza sensori: rispondi a occhio</summary>${opts(k, t.opt)}</details>` : t.cm ? num(k, n) : opts(k, t.opt)}</div>`;
+  view.innerHTML = `<div class="stage"><div class="row" style="justify-content:space-between"><span>Prova ${i + 1} di ${TESTS.length}</span><button data-act="testquit" style="min-height:44px">Esci</button></div><h1 style="padding-bottom:14px">${t.name}</h1></div><div class="media" id="tmedia"></div><div class="in"><div class="row" style="justify-content:space-between;margin-top:12px"><span class="mute" style="flex:1">${t.z ? ZONES[t.z] : 'Prova d’insieme'}</span><button class="alt" data-act="tdraw">${tDraw ? 'Vedi il video' : 'Vedi il disegno'}</button></div><p style="margin-top:12px">${t.how}</p>${!tDraw && VNOTE[t.k] ? `<p class="mute">${VNOTE[t.k]}</p>` : ''}${t.cm ? `<p class="mute">${t.unit}. Usa il cursore o i tasti.</p>` : t.deg ? '<p class="mute">Alza il volume: la voce ti guida. Tre misure di fila per lato, poi la media. Ognuna è confermata solo se il numero resta uguale per 3 secondi.</p>' : ''}<div class="note"><b>Trucchi da evitare</b><ul class="evita">${t.evita.map(x => `<li>${x}</li>`).join('')}</ul>${t.deg ? '' : `<button class="alt" data-act="guida">${guida ? 'Ferma la voce' : 'Ripetili a voce'}</button>`}</div>
     ${t.one ? one('sx', 'Misura') : one('sx', 'Sinistra') + one('dx', 'Destra')}<label class="ck"><input type="checkbox" id="pain"${v.dolore ? ' checked' : ''}>Ho sentito dolore, non solo tiro</label>
     <div class="row" style="flex-wrap:nowrap;margin-top:8px">${i ? '<button class="alt" data-act="testback">Indietro</button>' : ''}<button class="go" id="next" data-act="testnext"${ready ? '' : ' disabled'}>${i == TESTS.length - 1 ? 'Vedi il risultato' : 'Avanti'}</button></div></div>`;
   tMedia?.end(); tMedia = Media($('#tmedia'), null, () => !tDraw); tMedia.set(t.ex, true);
   $('#pain').onchange = e => { v.dolore = e.target.checked; store.set('draft', draft); };
   for (const r of view.querySelectorAll('input[type=range]')) r.oninput = () => setVal(r.dataset.k, +r.value);
 }
-function setVal(k, n) {
-  const t = TESTS[draft.i], v = draft.v[t.k], r = $('#r-' + k); v[k] = rng(t) ? clamp(n, ...rng(t)) : n; if (t.one) v.dx = v.sx; store.set('draft', draft);
+// Le tre misure del telefono, sotto la media
+const tre = (v, k) => { const a = v.m?.[k]; if (!a) return ''; const d = Math.max(...a) - Math.min(...a); return (a.length > 1 ? 'Media di ' : 'Una sola misura: ') + a.map(x => x + '°').join(', ') + (d > 10 ? '. <span class="hot">Molto diverse tra loro: meglio rifarle.</span>' : ''); };
+let guida = null; // voce che ripete i trucchi nelle prove senza sensori
+function fermaGuida() { if (!guida) return; clearInterval(guida); guida = null; try { speechSynthesis.cancel(); } catch {} }
+// Ripete gli avvisi uno dopo l'altro, con una pausa, senza coprire altre frasi
+function avvisi(t) { let i = 0, zitto = 0; return () => { const s = window.speechSynthesis; if (!s || !cfg.voce) return; if (s.speaking || s.pending) { zitto = 0; return; } if (++zitto < 4) return; zitto = 0; say(t.evita[i++ % t.evita.length]); }; }
+function setVal(k, n, mis) {
+  const t = TESTS[draft.i], v = draft.v[t.k], r = $('#r-' + k); v[k] = rng(t) ? clamp(n, ...rng(t)) : n; if (t.one) v.dx = v.sx; if (mis) (v.m ??= {})[k] = mis; else if (v.m) delete v.m[k]; store.set('draft', draft); if ($('#t-' + k)) $('#t-' + k).innerHTML = tre(v, k); const mb = view.querySelector(`.meas[data-v=${k}]`); if (mb) { mb.textContent = 'Misura di nuovo'; mb.classList.replace('go', 'alt'); }
   if (r) r.value = v[k]; if (rng(t)) $('#o-' + k).textContent = show(t, v[k]);
   for (const b of view.querySelectorAll(`.opts [data-k=${k}]`)) b.setAttribute('aria-pressed', +b.dataset.v == v[k]);
   $('#next').disabled = v.sx == null || v.dx == null;
 }
 
+const VOLTE = 3; // misure per lato, poi si fa la media
 // Misura con i sensori: attesa, zero alla partenza, movimento, valore quando resti fermo per 3 secondi
 let met = null;
 async function measure(k) {
@@ -137,14 +143,20 @@ async function measure(k) {
   if (!O) return toast('Questo dispositivo non ha i sensori: rispondi a occhio');
   if (O.requestPermission) { let ok; try { ok = await O.requestPermission(); } catch { ok = 'denied'; } if (ok != 'granted') return toast('Sensori non permessi. Chiudi e riapri l’app per riprovare, o rispondi a occhio'); }
   if (met || !draft || TESTS[draft.i] != t) return;
-  tMedia?.end(); tMedia = null; wake(); const feed = Meter({ turn: t.turn, arm: t.arm, side: k, calm: t.ex.phone == 'foot' ? 1500 : 1000 }), lato = k == 'sx' ? 'Sinistra' : 'Destra'; let seen = 0, last = null, sec = 0, wide = false;
+  const lato = k == 'sx' ? 'Sinistra' : 'Destra', mis = []; let feed, seen = 0, last, sec, wide;
+  const nuova = () => { feed = Meter({ turn: t.turn, arm: t.arm, side: k, calm: t.ex.phone == 'foot' ? 1500 : 1000 }); last = null; sec = 0; wide = false; if (met) { clearTimeout(met.end); met.end = setTimeout(scade, 9e4); } };
+  const chiudi = () => { const m = Math.round(mis.reduce((a, b) => a + b, 0) / mis.length), x = Math.max(...mis) - Math.min(...mis); stopM(); beep(990, .4); say(`Fatto. ${mis.length > 1 ? 'Media' : 'Misura'} ${m} gradi.${x > 10 ? ' Le misure sono molto diverse: meglio rifarle.' : ''}`); setVal(k, m, mis); toast(`${lato}: ${m} gradi`); };
+  const scade = () => { if (mis.length) return chiudi(); stopM(); say('Tempo scaduto.'); toast('Tempo scaduto: riprova'); };
+  const conta = () => { $('#mn').textContent = `Misura ${mis.length + 1} di ${VOLTE}`; $('#md').textContent = mis.map(x => x + '°').join('  '); };
+  fermaGuida(); tMedia?.end(); tMedia = null; wake(); nuova();
   over.className = 'play'; over.hidden = false;
-  over.innerHTML = `<div class="top"><button data-act="mstop">Annulla</button><span></span></div><div class="media anim"><svg aria-hidden="true"></svg></div><div class="pbody"><h1>${t.name}</h1><span class="lato">${lato}</span><div class="phase" id="mph">Mettiti in posizione</div><div class="time" id="mt" role="timer">5</div><p id="mh">${t.start}</p></div>`;
-  animate(over.querySelector('svg'), t.ex, k == 'sx');
-  say(`${lato}. ${t.start}`);
+  over.innerHTML = `<div class="top"><button data-act="mstop">Annulla</button><span id="mn"></span></div><div class="media anim"><svg aria-hidden="true"></svg></div><div class="pbody"><h1>${t.name}</h1><span class="lato">${lato}</span><div class="phase" id="mph">Mettiti in posizione</div><div class="time" id="mt" role="timer">5</div><div class="phase" id="md"></div><p id="mh">${t.start}</p></div>`;
+  animate(over.querySelector('svg'), t.ex, k == 'sx'); conta();
+  say(`${lato}. ${t.start}`); const parla = avvisi(t);
   const on = e => {
     if (e.beta == null || e.gamma == null) return; seen = 1; if (!met) return;
     const m = feed(performance.now(), [e.alpha || 0, e.beta, e.gamma]);
+    met.via = m.phase == 'via';
     if (m.phase == 'attesa') { if (m.left != last && m.left <= 3 && m.left > 0) beep(520); last = m.left; $('#mt').textContent = m.left; return; }
     if (m.ev == 'fermo') { $('#mph').textContent = 'Resta fermo'; $('#mt').textContent = '…'; }
     if (m.ev == 'via') { beep(880, .3); say(t.go); $('#mph').textContent = 'Vai'; $('#mh').textContent = t.go + ' Poi resta fermo 3 secondi nel punto massimo: se il numero cambia il conto riparte.'; sec = 0; }
@@ -155,12 +167,16 @@ async function measure(k) {
       const n = m.hold > 500 ? Math.ceil((HOLD - m.hold) / 1000) : 0; // conto alla rovescia mentre resti fermo
       if (n != sec) { if (n) { $('#mph').textContent = `Resta fermo: ${n}`; beep(620, .08); } else if (m.ev != 'verso') $('#mph').textContent = sec ? 'Numero cambiato: riparto' : 'Vai'; sec = n; }
     }
-    if (m.ev == 'fatto') { const n = clamp(m.value, ...t.deg); stopM(); beep(990, .4); say(`Fatto. ${n} gradi.`); setVal(k, n); toast(`${lato}: ${n} gradi`); }
+    if (m.ev == 'fatto') {
+      mis.push(clamp(m.value, ...t.deg)); met.via = false; if (mis.length >= VOLTE) return chiudi();
+      beep(990, .25); say(`${mis[mis.length - 1]} gradi. Torna alla partenza e resta fermo.`); conta(); nuova();
+      $('#mph').textContent = 'Torna alla partenza'; $('#mh').textContent = t.start;
+    }
   };
   addEventListener('deviceorientation', on);
-  met = { on, tm: setTimeout(() => { if (!seen) { stopM(); toast('Il telefono non manda i dati dei sensori: rispondi a occhio'); } }, 3000), end: setTimeout(() => { stopM(); say('Tempo scaduto.'); toast('Tempo scaduto: riprova'); }, 9e4) };
+  met = { on, via: false, voce: setInterval(() => { if (met?.via) parla(); }, 300), tm: setTimeout(() => { if (!seen) { stopM(); toast('Il telefono non manda i dati dei sensori: rispondi a occhio'); } }, 3000), end: setTimeout(scade, 9e4) };
 }
-function stopM() { if (!met) return; removeEventListener('deviceorientation', met.on); clearTimeout(met.tm); clearTimeout(met.end); met = null; lock?.release?.().catch(() => {}); lock = null; closeOver(); }
+function stopM() { if (!met) return; removeEventListener('deviceorientation', met.on); clearTimeout(met.tm); clearTimeout(met.end); clearInterval(met.voce); met = null; lock?.release?.().catch(() => {}); lock = null; closeOver(); }
 
 // Tratti da mostrare: quelli in videos.js, oppure quello scelto a mano nella scheda dell'esercizio
 let cuts = store.get('cuts', {});
@@ -292,7 +308,7 @@ async function restore(ev) {
   try {
     const d = JSON.parse(await f.text()); if (d.app != 'mobilita' || !Array.isArray(d.tests) || !Array.isArray(d.sessions)) throw 0;
     const num = x => typeof x == 'number' && isFinite(x), merge = (a, b) => [...new Map([...a, ...b].map(x => [x.at, x])).values()].sort((x, y) => x.at - y.at);
-    const ts = d.tests.filter(t => num(t?.at) && t.v).map(t => ({ at: t.at, v: Object.fromEntries([...TESTS, ...OLD].filter(q => num(t.v[q.k]?.sx) && num(t.v[q.k]?.dx)).map(q => [q.k, { sx: t.v[q.k].sx, dx: t.v[q.k].dx, dolore: !!t.v[q.k].dolore }])) })).filter(t => Object.keys(t.v).length);
+    const ts = d.tests.filter(t => num(t?.at) && t.v).map(t => ({ at: t.at, v: Object.fromEntries([...TESTS, ...OLD].filter(q => num(t.v[q.k]?.sx) && num(t.v[q.k]?.dx)).map(q => [q.k, { sx: t.v[q.k].sx, dx: t.v[q.k].dx, dolore: !!t.v[q.k].dolore, ...(['sx', 'dx'].some(k => Array.isArray(t.v[q.k].m?.[k])) ? { m: Object.fromEntries(['sx', 'dx'].filter(k => Array.isArray(t.v[q.k].m[k])).map(k => [k, t.v[q.k].m[k].filter(num)])) } : {}) }])) })).filter(t => Object.keys(t.v).length);
     const ss = d.sessions.filter(s => num(s?.at) && num(s.secs)).map(s => ({ at: s.at, secs: s.secs, kind: ['pre', 'post'].includes(s.kind) ? s.kind : 'daily', sport: SPORT[s.sport] ? s.sport : null, ex: (s.ex || []).filter(x => exById[x]) }));
     tests = merge(tests, ts); sessions = merge(sessions, ss); store.set('tests', tests); store.set('sessions', sessions); route(); toast('Copia ripristinata');
   } catch { toast('Questo file non è una copia valida'); }
@@ -310,6 +326,7 @@ const A = {
   measure, mstop(v, b) { if (!b.dataset.sure) { b.dataset.sure = 1; b.textContent = 'Annullo?'; setTimeout(() => { if (b.isConnected) { delete b.dataset.sure; b.textContent = 'Annulla'; } }, 3000); return; } try { speechSynthesis.cancel(); } catch {} stopM(); },
   teststart() { draft = { ver: 2, i: 0, v: {} }; store.set('draft', draft); route(); }, testquit() { location.hash = 'oggi'; }, testback() { draft.i--; store.set('draft', draft); route(); },
   testnext() { if (draft.i < TESTS.length - 1) { draft.i++; store.set('draft', draft); return route(); } tests.push({ at: Date.now(), v: draft.v }); store.set('tests', tests); draft = null; store.set('draft', null); swaps = {}; location.hash = 'progressi'; toast('Test salvato'); },
+  guida(v, b) { if (guida) { fermaGuida(); b.textContent = 'Ripetili a voce'; return; } cfg.voce = true; saveCfg(); const t = TESTS[draft.i], p = avvisi(t); say(t.evita[0]); guida = setInterval(p, 500); b.textContent = 'Ferma la voce'; },
   tdraw() { tDraw = !tDraw; route(1); },
   opt: (v, b) => setVal(b.dataset.k, +v),
   step(v, b) { const t = TESTS[draft.i], k = b.dataset.k; setVal(k, (draft.v[t.k][k] ?? Math.round(rng(t)[1] / 2)) + +v); },
@@ -319,6 +336,7 @@ const A = {
   ics() { const d = new Date(last().at); d.setDate(d.getDate() + 30); const e = new Date(d); e.setDate(e.getDate() + 1); saveFile('prossimo-test.ics', 'text/calendar', ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Mobilita//IT', 'BEGIN:VEVENT', `UID:test-${last().at}@mobilita`, `DTSTAMP:${new Date().toISOString().replace(/[-:]|\.\d+/g, '')}`, `DTSTART;VALUE=DATE:${ymd(d)}`, `DTEND;VALUE=DATE:${ymd(e)}`, 'SUMMARY:Test di mobilità', 'BEGIN:VALARM', 'ACTION:DISPLAY', 'DESCRIPTION:Test di mobilità', 'TRIGGER:PT9H', 'END:VALARM', 'END:VEVENT', 'END:VCALENDAR'].join('\r\n')); } };
 document.addEventListener('click', e => { const b = e.target.closest('[data-act]'); if (b) A[b.dataset.act](b.dataset.v, b); });
 function route(keep) {
+  if (!keep) fermaGuida();
   const h = location.hash.slice(1), k = Object.hasOwn(V, h) ? h : 'oggi', y = view.scrollTop;
   for (const a of $('#tabs').children) a.toggleAttribute('aria-current', a.hash == '#' + k);
   tMedia?.end(); tMedia = null; V[k](); view.scrollTop = keep === 1 ? y : 0;

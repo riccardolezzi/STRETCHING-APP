@@ -5,7 +5,7 @@ const ST = { h: [0, 89], t: 0, a: [4, 86], f: [0, 6] };
 const SU = { h: [0, 10], t: -90, a: [-6, 6, 1], f: [84, 6, 1, 70] };
 // z zona, d = in movimento, s = lati separati, pos 0 in piedi 1 in ginocchio 2 a terra, eq attrezzi, cap = secondi massimi per lato
 const EX = [
-  { id: 'cav-muro', name: 'Ginocchio al muro', z: 'cav', d: 1, s: 1, pos: 1, eq: ['muro'], props: [['wall', 66]], hi: [['sn', -1]], how: 'Piede davanti a un palmo dal muro. Porta il ginocchio a toccarlo e torna indietro, piano.', watch: 'Il tallone resta incollato a terra e il ginocchio va in linea con le dita.', yt: 'knee to wall ankle mobility',
+  { id: 'cav-muro', name: 'Ginocchio al muro, da inginocchiato', z: 'cav', d: 1, s: 1, pos: 1, eq: ['muro'], props: [['wall', 66]], hi: [['sn', -1]], how: 'Un ginocchio a terra e l’altro piede davanti, a un palmo dal muro. Porta il ginocchio davanti a toccarlo e torna indietro, piano.', watch: 'Il tallone resta incollato a terra e il ginocchio va in linea con le dita.', yt: 'knee to wall ankle mobility',
     k: [{ h: [2, 48], t: 4, a: [62, 84], f: [34, 6], g: [-38, 5, 1, 180] }, { h: [16, 45], t: 6, a: [62, 78], g: [-38, 5, 1, 180, -4, 6] }] },
   { id: 'cav-rialzi', name: 'Talloni su e giù', z: 'cav', d: 1, pos: 0, hi: [['sn', -1]], how: 'In piedi, sali sulle punte in due secondi e scendi in due secondi.', watch: 'Pesa allo stesso modo sui due piedi, o un filo di più sul sinistro.', yt: 'standing calf raise form',
     k: [{ ...ST }, { h: [4, 102], a: [8, 99], f: [0, 19, 1, -52] }] },
@@ -15,7 +15,7 @@ const EX = [
     k: [{ h: [0, 76], t: 8, a: [62, 108], f: [-16, 6], g: [24, 6] }, { h: [0, 63], t: 10, a: [62, 96] }] },
   { id: 'fem-slanci', name: 'Slanci avanti e dietro', z: 'fem', d: 1, s: 1, pos: 0, hi: [['tn', -1]], ho: .05, mv: .9, how: 'In equilibrio su una gamba, fai oscillare l’altra avanti e dietro. Aumenta l’ampiezza poco alla volta.', watch: 'Busto fermo. Se perdi l’equilibrio, appoggia una mano.', yt: 'leg swings front to back',
     k: [{ h: [0, 89], t: 6, a: [26, 98], b: [-20, 94], f: [-42, 20], g: [0, 6] }, { t: -4, a: [-22, 96], b: [28, 100], f: [66, 40, 1, 40] }] },
-  { id: 'fem-inchino', name: 'Inchino con schiena dritta', z: 'fem', d: 1, pos: 0, hi: [['tn', -1]], how: 'Mani sui fianchi, ginocchia morbide. Manda indietro il sedere finché senti i femorali, poi risali.', watch: 'La schiena resta lunga, non si arrotonda.', yt: 'hip hinge drill',
+  { id: 'fem-inchino', name: 'Inchino con schiena dritta', z: 'fem', d: 1, pos: 0, hi: [['tn', -1]], how: 'Mani sui fianchi o incrociate sul petto, ginocchia morbide. Manda indietro il sedere finché senti i femorali, poi risali.', watch: 'La schiena resta lunga, non si arrotonda.', yt: 'hip hinge drill',
     k: [{ h: [0, 89], t: 0, a: [6, 92], f: [0, 6] }, { h: [-20, 83], t: 78, n: -15, a: [-6, 84], f: [0, 6] }] },
   { id: 'fem-cane', name: 'Cane a testa in giù, pedalando', z: 'fem', d: 1, pos: 1, hi: [['tn', -1], ['sn', -1]], how: 'Mani e piedi a terra, sedere in alto. Piega un ginocchio e allunga l’altra gamba, alternando.', watch: 'Spingi il pavimento con entrambe le mani, soprattutto con la sinistra.', yt: 'downward dog pedal feet',
     k: [{ h: [-4, 79], t: 139, n: 15, a: [64, 4, 1], f: [-38, 6], g: [-30, 16, 1, -50] }, { f: [-30, 16, 1, -50], g: [-38, 6] }] },
@@ -39,7 +39,7 @@ const EX = [
     k: [{ h: [0, 89], a: [-22, 84, -1], b: [30, 118], f: [-26, 80, 1, 200], g: [0, 6] }, { h: [2, 89], a: [-24, 86, -1], f: [-28, 82, 1, 200] }] },
   { id: 'glu-cerchi', name: 'Cerchi dell’anca', z: 'glu', d: 1, s: 1, pos: 0, loop: 1, mv: .9, ho: .1, hi: [['tn', -1, 0, .4]], how: 'Alza il ginocchio, aprilo di lato e portalo dietro, disegnando un cerchio ampio.', watch: 'Il bacino resta fermo: si muove solo la gamba.', yt: 'standing hip CARs',
     k: [{ h: [0, 89], a: [6, 92], b: [20, 100], f: [2, 14], g: [0, 6] }, { f: [36, 58] }, { f: [14, 54] }, { f: [-30, 44] }] },
-  { id: 'glu-9090', name: 'Ginocchia da un lato all’altro', z: 'glu', d: 1, pos: 2, front: 1, hi: [['tn', 1], ['tf', -1]], ho: .6, how: 'Seduto, piedi larghi e mani dietro. Lascia cadere le ginocchia da un lato, poi dall’altro.', watch: 'Cerca di tenere entrambi gli ischi vicini al pavimento.', yt: '90 90 hip switches',
+  { id: 'glu-9090', name: 'Ginocchia da un lato all’altro', z: 'glu', d: 1, pos: 2, front: 1, hi: [['tn', 1], ['tf', -1]], ho: .6, how: 'Seduto, piedi larghi. Lascia cadere le ginocchia da un lato, poi dall’altro. Mani dietro per aiutarti, oppure braccia avanti se ci riesci.', watch: 'Cerca di tenere entrambi gli ischi vicini al pavimento.', yt: '90 90 hip switches',
     k: [{ h: [0, 14], a: [-40, 5, -.6], b: [40, 5, .6], f: [-26, 5, 1, 0, -50, 12], g: [34, 5, 1, 0, 4, 16] }, { f: [-30, 5, 1, 0, -28, 36], g: [30, 5, 1, 0, 28, 36] }, { f: [-34, 5, 1, 0, -4, 16], g: [26, 5, 1, 0, 50, 12] }] },
   { id: 'glu-quattro', name: 'Figura a quattro da sdraiato', z: 'glu', s: 1, pos: 2, hi: [['tn', -1]], how: 'Sdraiato, caviglia sopra il ginocchio opposto. Tira verso di te la gamba sotto.', watch: 'Testa e spalle restano a terra.', yt: 'supine figure four stretch',
     k: [{ h: [0, 11], t: -90, a: [2, 46, 1], b: [4, 44, 1], f: [24, 52, 1, 60, -2, 50], g: [58, 34, 1, 40, 18, 48] }, { a: [-4, 48, 1], b: [-2, 46, 1], f: [12, 58, 1, 60, -14, 50], g: [48, 50, 1, 50, 8, 52] }] },
@@ -87,7 +87,7 @@ const EX = [
     k: [{ h: [0, 89], a: [-17, 144, 1, 0, -4, 166], b: [-18, 92, 1, 0, -24, 114], f: [0, 6] }, { a: [-17, 134, 1, 0, -8, 165], b: [-18, 102, 1, 0, -26, 116] }] },
   { id: 'pol-quattro', name: 'Polsi avanti e indietro', z: 'pol', d: 1, pos: 1, hi: [['fn', 1]], how: 'A quattro zampe, palmi a terra. Sposta le spalle oltre le mani, poi torna.', watch: 'Palmo tutto giù. Pesa allo stesso modo sulle due mani.', yt: 'wrist mobility quadruped rocks',
     k: [{ ...Q, h: [-13, 46] }, { h: [6, 46], t: 80 }] },
-  { id: 'pol-cerchi', name: 'Cerchi dei polsi', z: 'pol', d: 1, pos: 0, loop: 1, mv: .35, ho: 0, hi: [['fn', 1, .4, 1]], how: 'Mani intrecciate davanti al petto, disegna cerchi morbidi. A metà cambia verso.', watch: 'Fai guidare il movimento al polso sinistro.', yt: 'wrist circles warm up',
+  { id: 'pol-cerchi', name: 'Cerchi dei polsi', z: 'pol', d: 1, pos: 0, loop: 1, mv: .35, ho: 0, hi: [['fn', 1, .4, 1]], how: 'Gomiti piegati e mani davanti a te, libere. Disegna cerchi morbidi coi polsi. A metà cambia verso.', watch: 'Fai guidare il movimento al polso sinistro.', yt: 'wrist circles warm up',
     k: [{ h: [0, 89], a: [36, 118], f: [0, 6] }, { a: [41, 123] }, { a: [36, 128] }, { a: [31, 123] }] },
   { id: 'pol-dorso', name: 'Dorso delle mani a terra', z: 'pol', pos: 1, cap: 45, hi: [['fn', -1]], how: 'A quattro zampe, gira le mani: dorso a terra e dita verso di te. Porta poco peso indietro.', watch: 'Molto leggero: basta sentire tirare sopra l’avambraccio.', yt: 'wrist flexor extensor stretch back of hand floor',
     k: [{ ...Q }, { h: [-12, 45], t: 82 }] },
@@ -142,6 +142,6 @@ const TESTS = [
 ];
 // Prove della prima versione: servono solo a leggere i test già salvati
 // Il video della prova è in videos.js, voce test-codice. vnote: cosa guardare quando il video non è identico alla prova
-const VNOTE = { ancae: 'Nel video la gamba va da tutte e due le parti: qui conta solo quando il piede va verso l’altra gamba.', ancai: 'Nel video la gamba va da tutte e due le parti: qui conta solo quando il piede va in fuori.', alto: 'Nel video un’altra persona misura l’angolo: tu fai da solo, a terra e con le ginocchia piegate.', spalle: 'Nel video il braccio è su un rialzo a terra: tu fallo sul bordo del letto.', spalli: 'Nel video il braccio è su un rialzo a terra: tu fallo sul bordo del letto.', busto: 'Nel video manca il cuscino: tu tienilo tra le ginocchia.' };
+const VNOTE = { squat: 'Nel video si ferma circa al parallelo: tu scendi un po’ più giù.', ancae: 'Nel video la gamba va da tutte e due le parti: qui conta solo quando il piede va verso l’altra gamba.', ancai: 'Nel video la gamba va da tutte e due le parti: qui conta solo quando il piede va in fuori.', alto: 'Nel video un’altra persona misura l’angolo: tu fai da solo, a terra e con le ginocchia piegate.', spalle: 'Nel video il braccio è su un rialzo a terra: tu fallo sul bordo del letto.', spalli: 'Nel video il braccio è su un rialzo a terra: tu fallo sul bordo del letto.', busto: 'Nel video manca il cuscino: tu tienilo tra le ginocchia.' };
 for (const t of TESTS) t.ex = { ...t.ex, id: 'test-' + t.k };
 const OLD = [{ k: 'fem', z: 'fem' }, { k: 'glu', z: 'glu' }, { k: 'tor', z: 'tor' }, { k: 'spa', z: 'spa', f: v => 100 - v * 3 }, { k: 'pet', z: 'pet', f: v => 100 - v * 3 }];

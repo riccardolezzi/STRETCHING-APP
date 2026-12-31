@@ -3,7 +3,7 @@
 const VIDEOS = Object.fromEntries(`cav-muro CRgmHELYh3A:8:28 Gs4AyvJpG1M:1:14
 cav-rialzi Uyg2QR1WAq8:0:8 7ti1VEuyyBQ:14:24
 cav-polpaccio viVI2Jz_b-E:14:36 EFnLllHNbQQ:4:22
-cav-soleo D9QiY_FejM0:14:26 zwV-c6ADUb4:5:24
+cav-soleo D9QiY_FejM0:14:26
 fem-slanci GinuzbN5tbE:6:26 A2x0oG58nD8:14:24
 fem-inchino IFAIJFLMp-M:14:26 n8Qn7zwpPmk:4:16
 fem-cane pA7xyM3S7LI:14:26 xHyQe1jfXE8:3:14
@@ -14,7 +14,7 @@ fle-allungo Ma2Mpin0Uow:6:28 XA3psofvSPE:1:12
 fle-tallone 6Iw8TBPICEg:4:19 -dtvAxibgYQ:9:25
 fle-ponte S_8YVdctfFQ:6:19 KI6fjDqGZh4:1:13
 fle-affondo hscXjknpoCs:14:23 VwyFi2vpMO0:7:21
-fle-couch 3bWWW81IbPI:14:25 -n-tUFabdV0:6:24
+fle-couch 3bWWW81IbPI:14:25
 fle-quad XBLIiQS5RQI:7:23 uctHUU8Iy90:1:14
 glu-cerchi NNiAArqM8Is:6:35 54ULatsBctM:14:26
 glu-9090 _I6vFSlcyPY:14:23 1EIjRpIrBIA:3:25
@@ -40,10 +40,10 @@ pet-aperture AsMMF3YWIIM:6:27 VlPmrlYZco8:2:16
 pet-stipite 5TaP5pQSNjI:14:25 krLkuzHZwB8:5:28
 pet-mani UdU4XnU855Q:3:24 crnw1IKWNZY:12:23
 pet-asciugamano omeww85Mhkw:11:42 -YFWrYkJVBs:26:39
-pol-quattro aXRX1Cq4UeM:0:16 t3wGeSV2I88:1:18
-pol-cerchi IJvS9bYl_cs:10:38 rEgFGhiuPyc:14:33
-pol-dorso LPw6XB61I24:9:28
-pol-dita wSFpeGkF3fs:14:25 E4EKcDKno1c:1:24
+pol-quattro aXRX1Cq4UeM:0:16
+pol-cerchi IJvS9bYl_cs:10:38
+pol-dorso yVau_xHfkAE:2:20
+pol-dita E4EKcDKno1c:1:14 wSFpeGkF3fs:14:25
 y-lFNw0nrXgxY lFNw0nrXgxY:14:24
 y-m09v8bIdlAM m09v8bIdlAM:14:24
 y-aJlXAHAkk_w aJlXAHAkk_w:14:36
@@ -180,7 +180,7 @@ y-J3IakR0sO90 J3IakR0sO90:14:25
 y-CKj_0TdVcsQ CKj_0TdVcsQ:14:25
 y-YP411fLqsrQ YP411fLqsrQ:14:24
 test-cav Clutk_VsgUY:7:22
-test-squat sAH_UtSi12M:1:18
+test-squat NnUTe5NSr-A:64:77
 test-busto uGl-AG4C1Wc:10:18
 test-ancae NQR5quF7grU:7:23
 test-ancai NQR5quF7grU:7:23
@@ -188,7 +188,7 @@ test-gamba M00662zLzTc:9:22
 test-ancaf AUTDRUJX_NI:8:22
 test-add AWWF4nimzhk:8:28
 test-alto cRitcfrN4_A:59.5:69
-test-pol aXRX1Cq4UeM:0:16 t3wGeSV2I88:1:18
-test-fle FIzXoyKJNkM:22:33
+test-pol aXRX1Cq4UeM:0:16
+test-fle FIzXoyKJNkM:36:49
 test-spalle H519oYmSiLY:6:11 8B5I6x1INFM:7:13
 test-spalli H519oYmSiLY:12:16 8B5I6x1INFM:14:19`.split('\n').map(r => { const [k, ...v] = r.split(' '); return [k, v.map(x => { const [id, a, b] = x.split(':'); return { id, a: +a, b: +b }; })]; }));

@@ -27,3 +27,6 @@ App web di mobilità: test ogni 30 giorni, flussi da 8/15/22 minuti sulle zone p
 1. Lato da curare scelto da ogni persona (sinistro, destro, nessuno), al posto della regola fissa e nei testi di `data.js` e `data2.js`.
 2. Altri esercizi, verso i 300.
 3. Staccarsi da YouTube: aggiungere a `videos.js` la possibilità di usare un file video proprio, un esercizio alla volta.
+
+## Controllo del 31 dicembre 2026 (versione 9)
+Confrontati testo, disegno e fotogrammi del video per le 13 prove e i 179 esercizi. Ogni nuovo esercizio va controllato allo stesso modo: posizione (in piedi, in ginocchio, sdraiato), mani, lato, attrezzo e tratto esatto. Nei video oltre 120 s i fotogrammi di YouTube sono ogni 2 s, non ogni secondo. Mai riusare per una prova il disegno di un esercizio senza confrontare la posizione.

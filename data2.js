@@ -4,7 +4,7 @@ for (const r of `lFNw0nrXgxY|Cane a testa in giù, gamba alta|fem|s|1||Dal cane 
 m09v8bIdlAM|Cane a testa in giù tenuto|fem||1||Mani e piedi a terra, sedere in alto. Allunga la schiena e lascia scendere i talloni.|Se la schiena si arrotonda, piega un po’ le ginocchia.
 aJlXAHAkk_w|Caviglia in ginocchio con peso|cav|s|1|peso|Un ginocchio a terra, peso appoggiato sul ginocchio davanti. Porta il ginocchio oltre le dita e resta lì.|Il tallone davanti resta a terra per tutto il tempo.
 OaWo4RYgZG4|Caviglia con elastico|cav|s|1|elastico|Elastico fissato dietro e passato davanti alla caviglia. Porta il ginocchio avanti contro la trazione.|L’elastico sta basso, sotto i malleoli. Tallone giù.
-wEPhH9z-cpY|Polpaccio al muro in movimento|cav|ds|0|muro|Mani al muro, corpo inclinato, un piede dietro. Fai salire e scendere piano il tallone.|Fermati un attimo quando il tallone arriva in basso.
+wEPhH9z-cpY|Polpaccio al muro in movimento|cav|ds|0|muro|Mani al muro, corpo inclinato, peso su un piede e l’altro incrociato dietro la caviglia. Fai salire e scendere piano il tallone.|Fermati un attimo quando il tallone arriva in basso.
 s9pDxIYlzQk|Affondi per le caviglie|cav|d|0||Passo avanti in affondo e spingi il ginocchio oltre le dita del piede. Torna su e cambia gamba.|Tallone davanti incollato a terra. Scendi a sinistra almeno quanto a destra.
 wz8yFyei_Gg|Caviglia in affondo al muro|cav|s|0|muro|Mani al muro, un piede avanti. Piega il ginocchio davanti verso il muro e tieni.|Il ginocchio segue le dita, non cade verso l’interno.
 6rR9jM_e2SM|Massaggio del polpaccio, un punto|cav|ds|2|rullo|Polpaccio sul rullo. Trova il punto più teso, fermati lì e muovi piano la caviglia.|Pressione sopportabile: se trattieni il respiro è troppa.
@@ -16,8 +16,8 @@ o2ZXxelViqM|Rullo sulla schiena alta|tor|d|2|rullo|Rullo sotto le scapole, bracc
 Il7BBgi1Jds|Rullo sulla bassa schiena|tor|d|2|rullo|Rullo sotto la parte bassa della schiena, mani di sostegno. Scorri pochi centimetri alla volta.|Pressione leggera. Se dà fastidio, passa a un altro esercizio.
 0dfMJ4EyGis|Quadricipite da semisdraiato|fle|s|2||Siediti con una gamba piegata all’indietro e l’altra distesa. Appoggiati indietro sui gomiti quanto riesci.|Se senti il ginocchio, resta più dritto col busto.
 JzCbWKSplWs|Palla sul trapezio, braccio in alto|tor|ds|2|palla|Come la palla sul trapezio, ma porta il braccio di quel lato sopra la testa e torna.|Movimento lento. La palla non tocca il collo.
--TmHCbZ-6XY|Preghiera a braccia incrociate|spa|s|1||In ginocchio, un braccio passa sotto il petto e si allunga dall’altra parte. Appoggia il peso piano.|Il lato indicato è quello del braccio che passa sotto.
-ZmIbA-kLw6g|Palla sul davanti della spalla|pet|ds|0|palla,muro|Palla tra spalla e muro. Appoggiati e fai piccoli movimenti finché trovi il punto teso.|Sul muscolo, non sull’osso.
+-TmHCbZ-6XY|Preghiera a braccia incrociate|spa|s|1||In ginocchio, un braccio passa sotto il petto e si allunga dall’altra parte, l’altro resta disteso avanti. Appoggia il peso piano.|Il lato indicato è quello del braccio che passa sotto.
+ZmIbA-kLw6g|Palla sul lato della spalla|pet|ds|0|palla,muro|Di fianco al muro, palla tra il lato della spalla e il muro. Appoggiati e fai piccoli movimenti finché trovi il punto teso.|Sul muscolo, non sull’osso.
 ESiJfAYkbNg|Palla dietro la spalla|pet|ds|2|palla|Sdraiato sul fianco, palla dietro la spalla. Ruota piano l’avambraccio su e giù.|Se il braccio formicola, sposta la palla.
 G8GOwuwzmoA|Slanci laterali alternati|add|d|0|muro|Con una mano appoggiata, fai oscillare una gamba davanti all’altra e poi di lato. Cambia gamba ogni tanto.|Il busto resta dritto. Dai alla sinistra qualche slancio in più.
 KfCYr4IaKvM|Gambe a V in movimento|add|d|2||Seduto a gambe larghe, scendi col busto in avanti, poi risali e cambia direzione.|Ti pieghi dalle anche, non dalla schiena.
@@ -31,7 +31,7 @@ dx5Q07DIcHs|Spinte in squat col bastone|spa|d|0|bastone|In squat profondo, basto
 v-zx2KU3tAg|Squat al muro col bastone|tor|d|0|muro,bastone|Di fronte al muro, bastone sopra la testa. Scendi in squat senza toccare il muro.|Vicino al muro solo quanto riesci a restare dritto.
 LhXnteEjnbw|Estensioni sul rullo|tor|d|2|rullo|Rullo sotto le scapole, mani dietro la testa. Lasciati andare indietro, poi risali.|Costole basse: si apre il petto, non la zona lombare.
 sDo4EIMdWQw|Spalla in trazione con elastico|spa|s|1|elastico,sbarra|Elastico fissato in alto, prendilo con una mano e vai indietro col bacino. Lascia che tiri il braccio.|Braccio rilassato, il petto scende piano.
-0wP-ACtaZmE|Passi laterali con elastico|glu|d|0|elastico|Elastico sopra le ginocchia, gambe un po’ piegate. Allarga le ginocchia contro la resistenza e torna.|Spingi in fuori anche col ginocchio sinistro, che tende a lavorare meno.
+0wP-ACtaZmE|Passi laterali con elastico|glu|d|0|elastico|Elastico sopra le ginocchia, gambe un po’ piegate. Fai piccoli passi di lato, prima da una parte e poi dall’altra.|Spingi in fuori anche col ginocchio sinistro, che tende a lavorare meno.
 44XRvMezRk0|Dorsale al muro in movimento|spa|ds|0|muro|Di fianco al muro, avambraccio in alto appoggiato. Inclina il fianco verso il muro e torna.|Senti tirare dall’ascella al fianco, non in cima alla spalla.
 erBGilLxJgU|Squat con elastico in alto|spa|d|0|elastico|Elastico teso tra le mani sopra la testa. Scendi in squat e risali.|Tieni l’elastico teso allo stesso modo con le due braccia.
 OPGkLUq65ag|Rotazioni dell’anca da seduto|glu|d|2||Seduto, gambe piegate da un lato. Passa con le ginocchia dall’altra parte e torna.|Busto alto, senza aiutarti con le mani se ci riesci.
@@ -50,10 +50,10 @@ V7tnmLBjyr0|Affondi avanti|fle|d|0||Un passo avanti, scendi col ginocchio dietro
 TAWjEAbopKs|Bruco|fem|d|0||Mani a terra, cammina con le mani fino alla posizione di piegamento, poi porta i piedi verso le mani.|Gambe quasi tese. Le due mani fanno passi uguali.
 WreOaDFCENI|Squat libero|glu|d|0||Piedi larghi come le spalle, braccia avanti. Scendi quanto riesci e risali.|Peso uguale sui due piedi: il destro tende a prendersi di più.
 xG8fAGw8w3Y|Rotazioni in squat profondo|tor|d|0||In squat profondo, una mano a terra o sul piede. Apri l’altro braccio verso l’alto, poi cambia.|Ruota il petto e segui la mano con lo sguardo.
-x4B4eGzo4ME|Gamba da piegata a tesa, seduto|glu|ds|2||Seduto con le gambe piegate da un lato. Stendi la gamba davanti e torna a piegarla.|Busto alto, senza cadere indietro.
+x4B4eGzo4ME|Gamba da piegata a tesa, seduto|glu|ds|2||Seduto, una gamba piegata davanti e l’altra tesa in avanti. Solleva quella tesa, portala di lato e poi piegata dietro, e torna.|Busto alto, senza cadere indietro.
 JL-A2U7bhhM|Piccione con elastico|glu|s|2|elastico|Elastico attorno alla coscia davanti, vicino all’anca. Mettiti in piccione e resta.|Se il ginocchio davanti dà fastidio, chiudi di più la gamba.
 bNqGuS23e4Y|Gomiti sul rialzo col bastone|tor||1|rialzo,bastone|In ginocchio, gomiti sulla panca e bastone tra le mani. Lascia scendere il petto.|Gomiti stretti e pancia attiva.
-gYNO3OYWkpE|Rotazione esterna, spingi e rilascia|pet|s|0|bastone|Gomito piegato al fianco e bastone tra le mani. Spingi piano 5 secondi, rilascia e guadagna qualche grado.|Il gomito resta attaccato al fianco.
+gYNO3OYWkpE|Rotazione esterna, spingi e rilascia|pet|s|0|bastone|Braccio aperto di lato, gomito piegato e mano in alto sul bastone. L’altra mano tiene il bastone in basso e lo tira avanti. Spingi piano in avanti 5 secondi, rilascia e guadagna qualche grado.|Il gomito resta fermo all’altezza della spalla.
 6mtrtn7Z3Bo|Stacchi con elastico|fem|d|0|elastico|Elastico sotto i piedi. Manda indietro il sedere con la schiena dritta, poi risali.|Tira allo stesso modo con le due mani.
 -OCqZevoVPM|Gamba tesa su, senza mani|fem|d|2||Sdraiato, gambe tese. Alza una gamba più che puoi senza aiutarti, scendi piano e cambia.|La bassa schiena resta a terra.
 rtQL5rF1fyU|Rullo su un lato della schiena|tor|ds|2|rullo|Rullo sotto la bassa schiena, girati un po’ su un lato. Scorri pochi centimetri.|Sul muscolo di fianco alla colonna, con poca pressione.
@@ -98,7 +98,7 @@ rn05vS47b6k|Inchino e squat|fem|d|0||Piegati in avanti dalle anche, da lì scend
 bpdav7vOpDw|Dallo squat alle gambe tese|fem|d|0||In squat profondo prendi le punte dei piedi. Stendi le gambe tenendo le mani lì, poi torna giù.|Le due gambe si stendono insieme.
 rEgFGhiuPyc|Cerchi sui polsi|pol|d|1||A quattro zampe, palmi a terra. Disegna cerchi col busto sopra le mani. A metà cambia verso.|Passa sopra la mano sinistra quanto sopra la destra.
 wRYhy9lBL0o|Dorso della mano verso di te|pol|s|1||Braccio teso davanti, palmo verso il basso. Con l’altra mano piega il polso verso terra.|Gomito disteso, senza forzare.
-3ssuVYbEwM8|Rullo sull’avambraccio al muro|pol|ds|0|rullo,muro|Rullo tra avambraccio e muro. Appoggiati e scorri dal polso al gomito.|Pressione leggera vicino al polso.
+3ssuVYbEwM8|Rullo sull’avambraccio al muro|pol|ds|0|rullo,muro|Spalle al muro, braccio dietro la schiena e rullo tra avambraccio e muro. Appoggiati e scorri dal polso al gomito.|Pressione leggera vicino al polso.
 mveTEZvyxIY|Tricipite dietro la testa|spa|s|1||Un gomito in alto, mano dietro la schiena. Con l’altra mano tira piano il gomito.|Testa dritta, non spinta in avanti.
 UYHCSXax8Qc|Aperture con elastico a gomiti stretti|pet|d|0|elastico|Gomiti ai fianchi, elastico tra le mani. Apri gli avambracci e torna piano.|Il sinistro apre quanto il destro.
 UOTmcyLAfA0|Inchini con elastico|fem|d|0|elastico|Elastico sotto i piedi e dietro il collo. Inchinati dalle anche e risali.|Schiena dritta e ginocchia morbide.

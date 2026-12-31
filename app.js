@@ -25,6 +25,10 @@ let tT; function toast(m) { const t = $('#toast'); t.textContent = m; t.classLis
 const day = t => new Date(t).toLocaleDateString('it-IT', { day: 'numeric', month: 'short', year: 'numeric' });
 const TYPE = { attivo: { name: 'Attivo', many: 'Attivi', cue: 'muoviti', what: 'Sono i tuoi muscoli a creare il movimento.' }, passivo: { name: 'Passivo', many: 'Passivi', cue: 'tieni e respira', what: 'Resta fermo e rilassati: ti allungano il peso del corpo o un appoggio.' }, massaggio: { name: 'Massaggio', many: 'Massaggi', cue: 'premi piano', what: 'Premi sul muscolo con il rullo o la palla, senza forzare.' } };
 const tag = e => `<span class="tag ${typeOf(e)}">${TYPE[typeOf(e)].name}</span> `;
+const SENTI = { T: ['Deve tirare', 'tirare'], L: ['Deve lavorare e bruciare un po’', 'lavorare'], TL: ['Deve tirare e lavorare', 'tirare e lavorare'], P: ['Deve premere', 'premere'], M: ['Movimento leggero, senza tiro forte', 'muoversi'] };
+const senti = e => `${SENTI[e.senti.tipo][0]}: ${e.senti.dove}.`;
+const sentiBox = e => `<div class="senti"><b>Dove lo senti</b><p>${senti(e)}</p>${e.senti.non ? `<p class="mute">Se senti fastidio ${e.senti.non}, riduci e controlla la posizione.</p>` : ''}</div>`;
+const trucchi = e => `<ul class="evita">${e.trucchi.map(t => `<li>${t}</li>`).join('')}</ul>`;
 const plural = (n, a, b) => n + ' ' + (n == 1 ? a : b);
 const last = () => tests[tests.length - 1];
 const dueIn = () => { const l = last(); if (!l) return null; const a = new Date(l.at), b = new Date(); a.setHours(0, 0, 0, 0); b.setHours(0, 0, 0, 0); return 30 - Math.round((b - a) / DAY); };
@@ -229,7 +233,7 @@ let sheet = null;
 function info(id) {
   const e = exById[id], off = cfg.off.includes(id);
   over.className = ''; over.hidden = false; over.scrollTop = 0;
-  over.innerHTML = `<div class="top"><button data-act="close">Chiudi</button><button data-act="vid">${vidBtn()}</button></div><div class="media"></div><div class="in"><h1 style="margin:18px 0 6px">${e.name}</h1><p class="mute">${ZONES[e.z]}${e.s ? ', un lato alla volta' : ''}</p><p>${tag(e)}${TYPE[typeOf(e)].what}</p>${e.eq?.length ? `<p class="mute">Serve: ${e.eq.map(q => EQ[q]).join(', ')}.</p>` : ''}<p>${e.how}</p><p><b>Attenzione:</b> ${e.watch}</p><p class="mute"><a href="https://www.youtube.com/watch?v=${VIDEOS[id][0].id}" target="_blank" rel="noopener">Apri il video intero su YouTube</a></p><details><summary>Correggi il tratto del video</summary><p class="mute">Scorri il video, poi scegli dove deve iniziare e finire. Vale solo su questo telefono.</p><input type="range" id="scrub" min="0" max="1" step="0.1" value="0" aria-label="Punto del video"><p id="cutinfo" class="mute"></p><div class="row" style="margin-bottom:16px"><button class="alt" data-act="cuta">Inizia qui</button><button class="alt" data-act="cutb">Finisci qui</button><button class="alt" data-act="cut0">Ripristina</button></div></details><button class="alt" data-act="off" data-v="${id}">${off ? 'Rimetti nei flussi' : 'Non propormelo più'}</button></div>`;
+  over.innerHTML = `<div class="top"><button data-act="close">Chiudi</button><button data-act="vid">${vidBtn()}</button></div><div class="media"></div><div class="in"><h1 style="margin:18px 0 6px">${e.name}</h1><p class="mute">${ZONES[e.z]}${e.s ? ', un lato alla volta' : ''}</p><p>${tag(e)}${TYPE[typeOf(e)].what}</p>${e.eq?.length ? `<p class="mute">Serve: ${e.eq.map(q => EQ[q]).join(', ')}.</p>` : ''}<h2>Come si fa</h2><p>${e.how}</p><p><b>Attenzione:</b> ${e.watch}</p>${sentiBox(e)}<h2>Fatto bene si vede così</h2><p>${e.giusto}</p><h2>Trucchi da evitare</h2><p class="mute">Vengono spontanei e rendono l’esercizio inutile.</p>${trucchi(e)}<p class="mute"><a href="https://www.youtube.com/watch?v=${VIDEOS[id][0].id}" target="_blank" rel="noopener">Apri il video intero su YouTube</a></p><details><summary>Correggi il tratto del video</summary><p class="mute">Scorri il video, poi scegli dove deve iniziare e finire. Vale solo su questo telefono.</p><input type="range" id="scrub" min="0" max="1" step="0.1" value="0" aria-label="Punto del video"><p id="cutinfo" class="mute"></p><div class="row" style="margin-bottom:16px"><button class="alt" data-act="cuta">Inizia qui</button><button class="alt" data-act="cutb">Finisci qui</button><button class="alt" data-act="cut0">Ripristina</button></div></details><button class="alt" data-act="off" data-v="${id}">${off ? 'Rimetti nei flussi' : 'Non propormelo più'}</button></div>`;
   sheet = Media(over.querySelector('.media')); sheet.set(e, e.s);
   const d = over.querySelector('details'), sc = $('#scrub'); d.ontoggle = () => { const x = sheet?.time(); if (!d.open) { sheet?.scrub(null); return; } if (!x) { $('#cutinfo').textContent = 'Il video non è attivo.'; return; } sc.max = x.d; sc.value = x.clip.a; cutInfo(x.clip); };
   sc.oninput = () => sheet?.scrub(+sc.value);
@@ -258,16 +262,19 @@ function start() {
   run = { items: f.items, steps: stepsOf(f.items), i: 0, left: 0, end: 0, paused: false, done: 0, seen: new Set(), kind: cfg.kind, sport: cfg.sport, at: Date.now() };
   run.total = run.steps.reduce((s, x) => s + x.t, 0);
   over.className = 'play'; over.hidden = false;
-  over.innerHTML = `<div class="top"><button data-act="quit">Esci</button><span id="pn"></span><span><button data-act="voce">${cfg.voce ? 'Voce sì' : 'Voce no'}</button><button data-act="vid">${vidBtn()}</button></span></div><div class="prog"><i></i></div><div class="media"></div><div class="pbody"><h1 id="pname"></h1><span class="lato" id="plato"></span><div class="phase" id="pph"></div><div class="time" id="pt" role="timer"></div><p id="phow"></p></div><div class="ctl"><button data-act="prev">Indietro</button><button class="main" data-act="pause">Pausa</button><button data-act="skip">Avanti</button></div>`;
+  over.innerHTML = `<div class="top"><button data-act="quit">Esci</button><span id="pn"></span><span><button data-act="voce">${cfg.voce ? 'Voce sì' : 'Voce no'}</button><button data-act="vid">${vidBtn()}</button></span></div><div class="prog"><i></i></div><div class="media"></div><div class="pbody"><h1 id="pname"></h1><span class="lato" id="plato"></span><div class="phase" id="pph"></div><div class="time" id="pt" role="timer"></div><div id="phow"></div></div><div class="ctl"><button data-act="prev">Indietro</button><button class="main" data-act="pause">Pausa</button><button data-act="skip">Avanti</button></div>`;
   run.m = Media(over.querySelector('.media')); enter(0); clearInterval(run.tm); run.tm = setInterval(tick, 200);
 }
+const minus = t => t[0].toLowerCase() + t.slice(1);
+// Cosa dice la voce durante l'esercizio: prima dove si deve sentire, poi un trucco alla volta; nel secondo minuto li ripete più di rado
+const frasi = (e, t) => { const r = [[1.5, senti(e)]]; e.trucchi.forEach((x, i) => { r.push([15 + i * 12, 'Evita di ' + minus(x) + '.']); r.push([72 + i * 14, 'Evita di ' + minus(x) + '.']); }); return r.filter(x => x[0] <= t - 7).sort((a, b) => a[0] - b[0]); };
 function enter(i, keep) {
   const s = run.steps[run.i = i], it = run.items[s.n], e = exById[it.id];
   run.end = Date.now() + s.t * 1000; run.left = s.t * 1000; run.beeped = null;
   run.m.set(e, s.side == 'sx');
   $('#pname').textContent = e.name; $('#plato').textContent = s.side ? (s.side == 'sx' ? 'Sinistra' : 'Destra') : '';
   $('#pph').textContent = s.sw ? 'Cambia lato' : s.prep ? 'Mettiti in posizione' : TYPE[typeOf(e)].name + ': ' + (typeOf(e) == 'attivo' && !e.d ? 'tieni e spingi' : TYPE[typeOf(e)].cue);
-  $('#phow').textContent = s.prep ? e.how : e.watch; $('#pn').textContent = `${s.n + 1} di ${run.items.length}`;
+  $('#phow').innerHTML = s.prep ? `<p>${e.how}</p><p class="psenti">${senti(e)}</p>` : `<p class="psenti">${senti(e)}</p><b>Evita di</b><ul>${e.trucchi.map(t => `<li>${minus(t)}</li>`).join('')}</ul><b>Fatto bene</b><p>${e.giusto}</p>`; $('.pbody').scrollTop = 0; run.frasi = s.prep ? [] : frasi(e, s.t); $('#pn').textContent = `${s.n + 1} di ${run.items.length}`;
   if (s.sw) say('Cambia lato. Destra.'); else if (s.prep) say(e.name + (s.side ? '. Lato sinistro.' : '.')); else beep(880, .3);
   tick(true);
 }
@@ -277,6 +284,7 @@ function tick(force) {
   $('#pt').textContent = n > 59 ? `${Math.floor(n / 60)}:${String(n % 60).padStart(2, '0')}` : n;
   const before = run.steps.slice(0, run.i).reduce((a, x) => a + x.t, 0);
   over.querySelector('.prog i').style.width = (before + s.t - Math.max(0, ms) / 1000) / run.total * 100 + '%';
+  if (!run.paused && run.frasi?.length && s.t - ms / 1000 >= run.frasi[0][0]) say(run.frasi.shift()[1]);
   if (n <= 3 && n > 0 && run.beeped != n && !run.paused) { run.beeped = n; beep(520); }
   if (ms <= 0 && !run.paused) { run.done += s.t; if (!s.prep) run.seen.add(run.items[s.n].id); next(); }
 }

@@ -36,3 +36,4 @@ Confrontati testo, disegno e fotogrammi del video per le 13 prove e i 179 eserci
 - `evita` in ogni prova: i trucchi che migliorano il numero senza più mobilità. Si leggono e la voce li ripete durante il movimento.
 - Colori: petrolio scuro, blu acciaio, arancione. Variabili in `style.css`, colori della figura in `figure.js`.
 - Tempo di stretching: `minuti()` somma le sessioni salvate per settimana (dal lunedì), mese e anno. Nel file di "Salva una copia" ci sono `riassunto` e `tempo`, solo da leggere: il ripristino usa `tests` e `sessions` e li ricalcola.
+- `data3.js`: per ogni esercizio com'è fatto bene, trucchi da evitare e dove si sente (tira, lavora, preme, movimento). Obbligatorio per ogni esercizio nuovo. La voce legge dove si sente e poi i trucchi, uno alla volta (`frasi`).

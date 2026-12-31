@@ -25,7 +25,7 @@ glu-squat wwMlpHh3qVw:14:25 D3zYzIlbjXM:7:23
 add-cossack xXwdKm5uLAM:14:24 6JKXuqmAYRI:10:38
 add-slanci JgWy6t0ZJoU:1:13 G8GOwuwzmoA:14:26
 add-farfalla 4xweyzS7Rno:11:28 5A9mWxYxhGA:9:23
-add-laterale O-ASSBN_5pQ:6:35 zic8EezO6pM:5:29
+add-laterale 1opPpdhFabY:1:15 zic8EezO6pM:5:29
 add-rana VBMhdjfG-7M:14:36 SR0AvYTfbd4:1:12
 tor-gatto _tXe5N6-MgM:14:25 104A9N0njsI:3:28
 tor-rotazione RDKH2bhrdJk:1:13 KYKNNH6jpn4:1:11

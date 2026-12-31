@@ -27,7 +27,19 @@ function joints(p, front) {
 const q = n => n.toFixed(1), pt = p => q(p[0]) + ' ' + q(-p[1]);
 const ln = (a, b, w, c) => `<path d="M${pt(a)}L${pt(b)}" stroke="${c}" stroke-width="${w}"/>`;
 const mix = (a, b, k) => [a[0] + (b[0] - a[0]) * k, a[1] + (b[1] - a[1]) * k];
+// Busto visto dall'alto: guarda verso l'alto dello schermo, quindi gira a DESTRA; specchiato = SINISTRA. r = gradi di rotazione.
+function drawTop(p) {
+  const S = '#f2bd98', W = '#fff4f1', K = '#8c5be8', L = (x1, y1, x2, y2, w, c) => `<path d="M${x1} ${y1}L${x2} ${y2}" stroke="${c}" stroke-width="${w}"/>`;
+  let o = '<rect x="-32" y="-66" width="64" height="48" rx="5" fill="#8a4a7e"/>';
+  for (const s of [-1, 1]) o += L(s * 15, -92, s * 15, -100, 9, S) + L(s * 11, -42, s * 15, -86, 17, K);
+  o += '<rect x="-7.5" y="-92" width="15" height="22" rx="5" fill="#ffd9e3"/><path d="M0 -42V-116" stroke="#fff4f1" stroke-width="1.5" stroke-dasharray="1 5" opacity=".8"/>';
+  o += `<g transform="translate(0 -42) rotate(${q(p.r || 0)})"><ellipse rx="29" ry="13" fill="${W}"/><path d="M18 9.5Q27 6 27 -3" stroke="#ff3d1f" stroke-width="5"/>`;
+  o += '<rect x="-8" y="-47" width="16" height="33" rx="3" fill="#1c0a19" stroke="#ffd9e3" stroke-width="1.5"/><rect x="-5.5" y="-43.5" width="11" height="25" rx="1.5" fill="#6338b4"/>';
+  for (const s of [-1, 1]) o += L(s * 26, -2, s * 24, -17, 11, W) + L(s * 24, -18, s * 10.5, -26, 8, S) + `<circle cx="${s * 9.5}" cy="-27" r="4.5" fill="${S}"/>`;
+  return o + `<path d="M0 -12V-14.5" stroke="${S}" stroke-width="5"/><circle r="12" fill="${S}"/><circle cy="1.5" r="11.5" fill="#2a1020"/></g>`;
+}
 function drawFig(ex, p) {
+  if (ex.sopra) return drawTop(p);
   const j = joints(p, ex.front), S = '#f2bd98', Sd = '#c98a68', W = '#fff4f1', Wd = '#d9c3cf', K = '#8c5be8', Kd = '#6338b4', H = '#ff3d1f';
   let o = '';
   for (const e of ex.props || []) {
@@ -61,10 +73,10 @@ function drawFig(ex, p) {
   const hf = hi.filter(x => Array.isArray(x) && x[0][1] == 'f' && x[0] != 'to').map(x => x[1]).join('');
   const hn = hi.filter(x => !(Array.isArray(x) && x[0][1] == 'f' && x[0] != 'to')).map(x => Array.isArray(x) ? x[1] : x).join('');
   const strap = ex.strap == 'foot' ? ln(j.an[2], j.ln[2], 3, '#ffd9e3') : ex.strap == 'hands' ? ln(j.an[2], j.af[2], 3, '#ffd9e3') : '';
-  // Telefono: nel calzino, in mano o contro il petto
+  // Telefono: nel calzino, o in mano
   const cell = (c, g) => `<rect transform="translate(${pt(c)}) rotate(${q(g)})" x="-4.5" y="-8" width="9" height="16" rx="2" fill="#1c0a19" stroke="#ffd9e3" stroke-width="1.5"/>`;
   const dirOf = (a, b) => Math.atan2(b[0] - a[0], b[1] - a[1]) * 180 / Math.PI, far = (a, b, k) => { const n = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1; return [b[0] + (b[0] - a[0]) / n * k, b[1] + (b[1] - a[1]) / n * k]; };
-  const phone = ex.phone == 'foot' ? cell(mix(j.ln[2], j.ln[1], .22), dirOf(j.ln[2], j.ln[1])) : ex.phone == 'hand' ? cell(far(j.an[1], j.an[2], 7), dirOf(j.an[1], j.an[2])) : ex.phone == 'chest' ? cell(mix(j.hip, j.sh, .72), 0) : '';
+  const phone = ex.phone == 'foot' ? cell(mix(j.ln[2], j.ln[1], .22), dirOf(j.ln[2], j.ln[1])) : ex.phone == 'hand' ? cell(far(j.an[1], j.an[2], 7), dirOf(j.an[1], j.an[2])) : '';
   if (ex.front) o += leg(j.lf, j.ga, S, K) + leg(j.ln, j.fa, S, K) + torso() + hf + head + arm(j.af, S, W) + arm(j.an, S, W) + hn + strap + phone;
   else o += arm(j.af, Sd, Wd) + leg(j.lf, j.ga, Sd, Kd) + hf + torso() + head + leg(j.ln, j.fa, S, K) + strap + arm(j.an, S, W) + hn + phone;
   return o;
@@ -84,6 +96,7 @@ function poseAt(ex, t, still) {
   return lerpPose(at(i), at(i + 1), k * k * (3 - 2 * k));
 }
 function viewBox(ex, mirror) {
+  if (ex.vb) return ex.vb;
   let x0 = 1e9, x1 = -1e9, y1 = 0;
   for (const p of poses(ex)) { const j = joints(p, ex.front); for (const v of [j.head, j.hip, j.sh, ...j.an.slice(0, 3), ...j.af.slice(0, 3), ...j.ln.slice(0, 3), ...j.lf.slice(0, 3)]) { x0 = Math.min(x0, v[0]); x1 = Math.max(x1, v[0]); y1 = Math.max(y1, v[1]); } }
   x0 -= 20; x1 += 20; y1 += 20;

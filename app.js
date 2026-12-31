@@ -137,7 +137,7 @@ async function measure(k) {
   if (!O) return toast('Questo dispositivo non ha i sensori: rispondi a occhio');
   if (O.requestPermission) { let ok; try { ok = await O.requestPermission(); } catch { ok = 'denied'; } if (ok != 'granted') return toast('Sensori non permessi. Chiudi e riapri l’app per riprovare, o rispondi a occhio'); }
   if (met || !draft || TESTS[draft.i] != t) return;
-  tMedia?.end(); tMedia = null; wake(); const feed = Meter({ turn: t.turn, side: k, calm: t.ex.phone == 'foot' ? 1500 : 1000 }), lato = k == 'sx' ? 'Sinistra' : 'Destra'; let seen = 0, last = null, sec = 0;
+  tMedia?.end(); tMedia = null; wake(); const feed = Meter({ turn: t.turn, arm: t.arm, side: k, calm: t.ex.phone == 'foot' ? 1500 : 1000 }), lato = k == 'sx' ? 'Sinistra' : 'Destra'; let seen = 0, last = null, sec = 0, wide = false;
   over.className = 'play'; over.hidden = false;
   over.innerHTML = `<div class="top"><button data-act="mstop">Annulla</button><span></span></div><div class="media anim"><svg aria-hidden="true"></svg></div><div class="pbody"><h1>${t.name}</h1><span class="lato">${lato}</span><div class="phase" id="mph">Mettiti in posizione</div><div class="time" id="mt" role="timer">5</div><p id="mh">${t.start}</p></div>`;
   animate(over.querySelector('svg'), t.ex, k == 'sx');
@@ -151,6 +151,7 @@ async function measure(k) {
     if (m.ev == 'verso') { say('Dall’altra parte.'); $('#mph').textContent = 'Dall’altra parte'; sec = 0; }
     if (m.phase == 'via') {
       $('#mt').textContent = m.now + '°';
+      if (m.wide != wide) { wide = m.wide; if (wide) say('Braccio troppo largo. Avvicinalo all’orecchio.'); $('#mph').textContent = wide ? 'Troppo largo: avvicina il braccio all’orecchio' : 'Vai'; sec = 0; }
       const n = m.hold > 500 ? Math.ceil((HOLD - m.hold) / 1000) : 0; // conto alla rovescia mentre resti fermo
       if (n != sec) { if (n) { $('#mph').textContent = `Resta fermo: ${n}`; beep(620, .08); } else if (m.ev != 'verso') $('#mph').textContent = sec ? 'Numero cambiato: riparto' : 'Vai'; sec = n; }
     }

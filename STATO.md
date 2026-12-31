@@ -30,3 +30,4 @@ App web di mobilità: test ogni 30 giorni, flussi da 8/15/22 minuti sulle zone p
 
 ## Controllo del 31 dicembre 2026 (versione 9)
 Confrontati testo, disegno e fotogrammi del video per le 13 prove e i 179 esercizi. Ogni nuovo esercizio va controllato allo stesso modo: posizione (in piedi, in ginocchio, sdraiato), mani, lato, attrezzo e tratto esatto. Nei video oltre 120 s i fotogrammi di YouTube sono ogni 2 s, non ogni secondo. Mai riusare per una prova il disegno di un esercizio senza confrontare la posizione.
+- Braccio sopra la testa: si misura l'asse lungo del telefono nel piano di partenza (armBetween), non la sola inclinazione. Se il braccio esce di più di 35 gradi il conto si ferma. Gomito piegato e schiena inarcata i sensori non li vedono: li spiega il testo.

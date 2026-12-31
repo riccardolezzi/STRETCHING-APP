@@ -16,7 +16,7 @@ App web di mobilità: test ogni 30 giorni, flussi da 8/15/22 minuti sulle zone p
 - Testi originali. I video si mostrano solo col lettore ufficiale di YouTube e non si scaricano.
 - Il lato sinistro lavora sempre almeno quanto il destro. Se è più rigido di 15 punti fa 2 minuti contro 1.
 - Test: 60 = media delle persone sane, 20 punti = una deviazione standard. Senza studio adatto (`src` assente) la scala è una stima. Rotazione interna dell'anca: media a metà tra PMC8971043 (40) e PMC9657721 (27).
-- 7 prove si misurano in gradi col telefono: 5 secondi per mettersi in posizione, si azzera da fermo e conferma il valore solo se il numero mostrato resta uguale per 3 secondi (se cambia il conto riparte). Senza sensori si risponde a occhio.
+- 8 prove si misurano in gradi col telefono: 5 secondi per mettersi in posizione, si azzera da fermo e conferma il valore solo se il numero mostrato resta uguale per 3 secondi (se cambia il conto riparte). Senza sensori si risponde a occhio.
 - Zona con più prove: metà media, metà prova peggiore. Gli esercizi in `fav` passano avanti se quella prova è sotto 60.
 - Lo squat a braccia alte è una prova d'insieme: non entra nel totale e non cambia i flussi.
 - Ogni esercizio è attivo, passivo o massaggio (`typeOf` in `data2.js`).
@@ -31,3 +31,4 @@ App web di mobilità: test ogni 30 giorni, flussi da 8/15/22 minuti sulle zone p
 ## Controllo del 31 dicembre 2026 (versione 9)
 Confrontati testo, disegno e fotogrammi del video per le 13 prove e i 179 esercizi. Ogni nuovo esercizio va controllato allo stesso modo: posizione (in piedi, in ginocchio, sdraiato), mani, lato, attrezzo e tratto esatto. Nei video oltre 120 s i fotogrammi di YouTube sono ogni 2 s, non ogni secondo. Mai riusare per una prova il disegno di un esercizio senza confrontare la posizione.
 - Braccio sopra la testa: si misura l'asse lungo del telefono nel piano di partenza (armBetween), non la sola inclinazione. Se il braccio esce di più di 35 gradi il conto si ferma. Gomito piegato e schiena inarcata i sensori non li vedono: li spiega il testo.
+- Prova 11: "Gamba che pende dal letto" tolta (il letto è troppo basso e morbido, serviva un tavolo). Al suo posto "Tallone al sedere" a pancia in giù (chiave `quad`), col telefono nel calzino. Media 130 e scarto 11 sono stime, vicine a studi simili ma non identici (PMC6357869, PMC10069384).

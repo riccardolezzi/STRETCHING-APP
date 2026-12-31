@@ -151,7 +151,7 @@ async function measure(k) {
     if (m.ev == 'verso') { say('Dall’altra parte.'); $('#mph').textContent = 'Dall’altra parte'; sec = 0; }
     if (m.phase == 'via') {
       $('#mt').textContent = m.now + '°';
-      if (m.wide != wide) { wide = m.wide; if (wide) say('Braccio troppo largo. Avvicinalo all’orecchio.'); $('#mph').textContent = wide ? 'Troppo largo: avvicina il braccio all’orecchio' : 'Vai'; sec = 0; }
+      if (m.wide != wide) { wide = m.wide; if (wide) say(t.wide[1]); $('#mph').textContent = wide ? t.wide[0] : 'Vai'; sec = 0; }
       const n = m.hold > 500 ? Math.ceil((HOLD - m.hold) / 1000) : 0; // conto alla rovescia mentre resti fermo
       if (n != sec) { if (n) { $('#mph').textContent = `Resta fermo: ${n}`; beep(620, .08); } else if (m.ev != 'verso') $('#mph').textContent = sec ? 'Numero cambiato: riparto' : 'Vai'; sec = n; }
     }

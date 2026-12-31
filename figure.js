@@ -19,6 +19,11 @@ function joints(p, front) {
   const na = a + rad(p.n || 0), v = [Math.sin(na), Math.cos(na)];
   const side = (o, k, s) => [o[0] + s * k * u[1], o[1] - s * k * u[0]];
   if (p.aa != null) { const k = rad(p.aa); p = { ...p, a: [sh[0] + 55 * Math.cos(k), sh[1] + 55 * Math.sin(k), 1] }; } // braccio teso che ruota attorno alla spalla
+  // a pancia in giù: ginocchio piegato di ka gradi, coscia a terra; prende = la mano va alla caviglia
+  if (p.ka != null) {
+    const k = [p.h[0] - 36, p.h[1] - 2], g = rad(180 - p.ka), f = [k[0] + 42 * Math.cos(g), k[1] + 42 * Math.sin(g)], m = Math.min(1, p.prende || 0);
+    p = { ...p, f: [...f, 1, 188 - p.ka, ...k], a: [p.a[0] + (f[0] - p.a[0]) * m, p.a[1] + (f[1] - p.a[1]) * m, 1] };
+  }
   const def = front ? 0.01 : 1;
   return { hip: p.h, sh, head: [sh[0] + v[0] * 21, sh[1] + v[1] * 21], neck: sh, u, c: p.c || 0, sw, hw,
     an: limb(side(sh, sw, -1), p.a, LEN.arm, LEN.fore, -def), af: limb(side(sh, sw, 1), p.b || p.a, LEN.arm, LEN.fore, -def),

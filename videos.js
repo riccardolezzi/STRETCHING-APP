@@ -46,7 +46,6 @@ pol-dorso yVau_xHfkAE:2:20
 pol-dita E4EKcDKno1c:1:14 wSFpeGkF3fs:14:25
 y-lFNw0nrXgxY lFNw0nrXgxY:14:24
 y-m09v8bIdlAM m09v8bIdlAM:14:24
-y-aJlXAHAkk_w aJlXAHAkk_w:14:36
 y-OaWo4RYgZG4 OaWo4RYgZG4:14:36
 y-wEPhH9z-cpY wEPhH9z-cpY:14:35
 y-s9pDxIYlzQk s9pDxIYlzQk:14:35

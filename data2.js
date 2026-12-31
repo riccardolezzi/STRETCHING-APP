@@ -2,7 +2,6 @@
 // codice | nome | zona | d in movimento, s un lato alla volta | 0 in piedi 1 in ginocchio 2 a terra | attrezzi | come | attenzione
 for (const r of `lFNw0nrXgxY|Cane a testa in giù, gamba alta|fem|s|1||Dal cane a testa in giù solleva una gamba tesa dietro di te. Tieni il bacino pari e respira.|Il tallone a terra scende piano.
 m09v8bIdlAM|Cane a testa in giù tenuto|fem||1||Mani e piedi a terra, sedere in alto. Allunga la schiena e lascia scendere i talloni.|Se la schiena si arrotonda, piega un po’ le ginocchia.
-aJlXAHAkk_w|Caviglia in ginocchio con peso|cav|s|1|peso|Un ginocchio a terra, peso appoggiato sul ginocchio davanti. Porta il ginocchio oltre le dita e resta lì.|Il tallone davanti resta a terra per tutto il tempo.
 OaWo4RYgZG4|Caviglia con elastico|cav|s|1|elastico|Elastico fissato dietro e passato davanti alla caviglia. Porta il ginocchio avanti contro la trazione.|L’elastico sta basso, sotto i malleoli. Tallone giù.
 wEPhH9z-cpY|Polpaccio al muro in movimento|cav|ds|0|muro|Mani al muro, corpo inclinato, peso su un piede e l’altro incrociato dietro la caviglia. Fai salire e scendere piano il tallone.|Fermati un attimo quando il tallone arriva in basso.
 s9pDxIYlzQk|Affondi per le caviglie|cav|d|0||Passo avanti in affondo e spingi il ginocchio oltre le dita del piede. Torna su e cambia gamba.|Tallone davanti incollato a terra.

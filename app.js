@@ -46,7 +46,7 @@ const V = {
     view.innerHTML = `<div class="stage"><h1>${title}</h1>${seg('kind', cfg.kind, [['daily', 'Ogni giorno'], ['pre', 'Pre'], ['post', 'Post']])}</div><div class="in">
       ${cfg.kind != 'daily' ? seg('sport', cfg.sport, Object.entries(SPORT).map(([k, s]) => [k, s.name])) : ''}
       ${seg('dur', cfg.dur[cfg.kind], DUR[cfg.kind].map(m => [m, m + ' min']))}
-      <h2 class="sub">Cosa hai a disposizione</h2><div class="chips">${[['terra', 'Posso stare a terra'], ['muro', 'Muro o palo'], ['rialzo', 'Panca o divano'], ['sbarra', 'Sbarra per trazioni'], ['elastico', 'Elastico'], ['rullo', 'Rullo di gomma'], ['palla', 'Palla dura'], ['bastone', 'Bastone o scopa'], ['peso', 'Peso o zaino']].map(([k, t]) => `<button data-act="eq" data-v="${k}" aria-pressed="${cfg.eq.includes(k)}">${t}</button>`).join('')}</div>
+      <h2 class="sub">Cosa hai a disposizione</h2><div class="chips">${[['terra', 'Posso stare a terra'], ['muro', 'Muro o palo'], ['rialzo', 'Panca o divano'], ['sbarra', 'Sbarra per trazioni'], ['elastico', 'Elastico'], ['rullo', 'Rullo di gomma'], ['palla', 'Palla dura'], ['bastone', 'Bastone o scopa']].map(([k, t]) => `<button data-act="eq" data-v="${k}" aria-pressed="${cfg.eq.includes(k)}">${t}</button>`).join('')}</div>
       ${f.items.length ? `<button class="go" data-act="start">Inizia</button><p class="mute" style="margin:10px 0 0;text-align:center">${plural(f.secs / 60, 'minuto', 'minuti')} di esercizi, circa ${Math.round(f.all / 60)} con i cambi${f.secs < cfg.dur[cfg.kind] * 60 ? '. Con questi filtri non ce ne sono di più' : ''}.</p>` : '<div class="note">Con questi filtri non resta nessun esercizio. Aggiungi qualcosa a “Cosa hai a disposizione”.</div>'}
       ${!last() ? `<div class="note"><b>Fai il primo test</b><p class="mute">Servono circa 25 minuti e un metro. Finché non lo fai, il flusso è uguale per tutte le zone.</p><button class="alt" data-act="go" data-v="test">Vai al test</button></div>`
         : d <= 0 ? `<div class="note"><b>È ora di rifare il test</b><p class="mute">Sono passati ${30 - d} giorni dall’ultimo.</p><button class="alt" data-act="go" data-v="test">Vai al test</button></div>`
@@ -211,7 +211,7 @@ function Media(box, onState, want = () => cfg.video) {
     recut() { clip = list().find(c => c.id == clip.id); paused = false; try { yt.seekTo(clip.a, true); yt.playVideo(); } catch {} },
     end() { dead = true; clearInterval(loopT); tok++; try { yt?.destroy(); } catch {} anim = null; } };
 }
-const EQ = { muro: 'muro o palo', rialzo: 'panca o divano', sbarra: 'sbarra o punto alto', elastico: 'elastico', rullo: 'rullo di gomma', palla: 'palla dura', bastone: 'bastone o scopa', peso: 'peso o zaino' };
+const EQ = { muro: 'muro o palo', rialzo: 'panca o divano', sbarra: 'sbarra o punto alto', elastico: 'elastico', rullo: 'rullo di gomma', palla: 'palla dura', bastone: 'bastone o scopa' };
 const vidBtn = () => cfg.video ? 'Ferma video' : 'Usa video';
 
 // Scheda esercizio

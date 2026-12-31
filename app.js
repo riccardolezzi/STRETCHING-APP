@@ -9,8 +9,6 @@ const store = {
 let tests = store.get('tests', []), sessions = store.get('sessions', []);
 let cfg = { kind: 'daily', sport: 'calcio', dur: { daily: 15, pre: 7, post: 7 }, eq: ['muro', 'terra', 'rialzo', 'sbarra'], off: [], video: true, voce: true, ...store.get('cfg', {}) };
 let swaps = {}, draft = store.get('draft', null)?.ver == 2 ? store.get('draft') : null, zoneF = 'tutte', typeF = 'tutti', find = '';
-// Chi usava già l'app cura il sinistro; chi inizia ora parte senza preferenze
-if (!cfg.lato) { cfg.lato = store.get('tests', []).length || store.get('sessions', []).length ? 'sx' : 'pari'; store.set('cfg', cfg); }
 const saveCfg = () => store.set('cfg', cfg);
 navigator.storage?.persist?.().catch(() => {});
 
@@ -21,7 +19,7 @@ const tag = e => `<span class="tag ${typeOf(e)}">${TYPE[typeOf(e)].name}</span> 
 const plural = (n, a, b) => n + ' ' + (n == 1 ? a : b);
 const last = () => tests[tests.length - 1];
 const dueIn = () => { const l = last(); if (!l) return null; const a = new Date(l.at), b = new Date(); a.setHours(0, 0, 0, 0); b.setHours(0, 0, 0, 0); return 30 - Math.round((b - a) / DAY); };
-const flow = () => buildFlow({ kind: cfg.kind, sport: cfg.sport, min: cfg.dur[cfg.kind], test: last(), sessions, eq: cfg.eq, off: cfg.off, swaps, lato: cfg.lato });
+const flow = () => buildFlow({ kind: cfg.kind, sport: cfg.sport, min: cfg.dur[cfg.kind], test: last(), sessions, eq: cfg.eq, off: cfg.off, swaps });
 const DUR = { daily: [8, 15, 22], pre: [3, 7, 15], post: [3, 7, 15] };
 const seg = (act, cur, list) => `<div class="seg">${list.map(([v, t]) => `<button data-act="${act}" data-v="${v}" aria-pressed="${v == cur}">${t}</button>`).join('')}</div>`;
 const secs = i => i.bi != null ? i.bi / 60 + ' min' : i.sx == i.dx ? i.sx / 60 + ' min per lato' : `${i.sx / 60} min a sinistra, ${i.dx / 60} a destra`;
@@ -55,8 +53,7 @@ const V = {
       ${cfg.kind == 'pre' ? '<p class="mute" style="margin-top:14px">Solo movimenti: le posizioni tenute oltre 60 secondi per muscolo subito prima di allenarsi tolgono un po’ di forza.</p>' : ''}
       ${cfg.kind == 'post' ? '<p class="mute" style="margin-top:14px">Posizioni tenute, respiro lento. Fermati a un tiro medio, mai al dolore.</p>' : ''}
       <ul>${f.items.map((i, n) => { const e = exById[i.id]; return `<li class="ex"><button class="open" data-act="info" data-v="${e.id}">${icon(e)}<span><b>${e.name}</b><span class="mute">${ZONES[e.z]}<br>${tag(e)}${secs(i)}</span></span></button>${i.alts ? `<button class="swap" data-act="swap" data-v="${i.from}" aria-label="Cambia ${e.name}">Cambia</button>` : ''}</li>`; }).join('')}</ul>
-      <details id="eq"${eqOpen ? ' open' : ''}><summary>Cosa hai a disposizione</summary><div class="chips">${[['terra', 'Posso stare a terra'], ['muro', 'Muro o palo'], ['rialzo', 'Panca o divano'], ['sbarra', 'Sbarra'], ['elastico', 'Elastico'], ['rullo', 'Rullo di gomma'], ['palla', 'Palla dura'], ['bastone', 'Bastone o scopa'], ['peso', 'Peso o zaino']].map(([k, t]) => `<button data-act="eq" data-v="${k}" aria-pressed="${cfg.eq.includes(k)}">${t}</button>`).join('')}</div></details>
-      <h2>Lato da curare</h2>${seg('lato', cfg.lato, [['sx', 'Sinistro'], ['dx', 'Destro'], ['pari', 'Nessuno']])}<p class="mute" style="margin-top:10px">${cfg.lato == 'pari' ? 'Se il test trova un lato molto più rigido, quello lavora di più.' : `Il ${cfg.lato == 'sx' ? 'sinistro' : 'destro'} lavora sempre almeno quanto l’altro, e di più dove è molto più rigido.`}</p></div>`;
+      <details id="eq"${eqOpen ? ' open' : ''}><summary>Cosa hai a disposizione</summary><div class="chips">${[['terra', 'Posso stare a terra'], ['muro', 'Muro o palo'], ['rialzo', 'Panca o divano'], ['sbarra', 'Sbarra'], ['elastico', 'Elastico'], ['rullo', 'Rullo di gomma'], ['palla', 'Palla dura'], ['bastone', 'Bastone o scopa'], ['peso', 'Peso o zaino']].map(([k, t]) => `<button data-act="eq" data-v="${k}" aria-pressed="${cfg.eq.includes(k)}">${t}</button>`).join('')}</div></details></div>`;
     if (first) animate($('#hero'), first, first.s);
     $('#eq').ontoggle = e => eqOpen = e.target.open;
   },
@@ -225,7 +222,7 @@ let sheet = null;
 function info(id) {
   const e = exById[id], off = cfg.off.includes(id);
   over.className = ''; over.hidden = false; over.scrollTop = 0;
-  over.innerHTML = `<div class="top"><button data-act="close">Chiudi</button><button data-act="vid">${vidBtn()}</button></div><div class="media"></div><div class="in"><h1 style="margin:18px 0 6px">${e.name}</h1><p class="mute">${ZONES[e.z]}${e.s ? ', un lato alla volta' : ''}</p><p>${tag(e)}${TYPE[typeOf(e)].what}</p>${e.eq?.length ? `<p class="mute">Serve: ${e.eq.map(q => EQ[q]).join(', ')}.</p>` : ''}<p>${e.how}</p><p><b>Attenzione:</b> ${guarda(e.watch, cfg.lato)}</p><p class="mute"><a href="https://www.youtube.com/watch?v=${VIDEOS[id][0].id}" target="_blank" rel="noopener">Apri il video intero su YouTube</a></p><details><summary>Correggi il tratto del video</summary><p class="mute">Scorri il video, poi scegli dove deve iniziare e finire. Vale solo su questo telefono.</p><input type="range" id="scrub" min="0" max="1" step="0.1" value="0" aria-label="Punto del video"><p id="cutinfo" class="mute"></p><div class="row" style="margin-bottom:16px"><button class="alt" data-act="cuta">Inizia qui</button><button class="alt" data-act="cutb">Finisci qui</button><button class="alt" data-act="cut0">Ripristina</button></div></details><button class="alt" data-act="off" data-v="${id}">${off ? 'Rimetti nei flussi' : 'Non propormelo più'}</button></div>`;
+  over.innerHTML = `<div class="top"><button data-act="close">Chiudi</button><button data-act="vid">${vidBtn()}</button></div><div class="media"></div><div class="in"><h1 style="margin:18px 0 6px">${e.name}</h1><p class="mute">${ZONES[e.z]}${e.s ? ', un lato alla volta' : ''}</p><p>${tag(e)}${TYPE[typeOf(e)].what}</p>${e.eq?.length ? `<p class="mute">Serve: ${e.eq.map(q => EQ[q]).join(', ')}.</p>` : ''}<p>${e.how}</p><p><b>Attenzione:</b> ${e.watch}</p><p class="mute"><a href="https://www.youtube.com/watch?v=${VIDEOS[id][0].id}" target="_blank" rel="noopener">Apri il video intero su YouTube</a></p><details><summary>Correggi il tratto del video</summary><p class="mute">Scorri il video, poi scegli dove deve iniziare e finire. Vale solo su questo telefono.</p><input type="range" id="scrub" min="0" max="1" step="0.1" value="0" aria-label="Punto del video"><p id="cutinfo" class="mute"></p><div class="row" style="margin-bottom:16px"><button class="alt" data-act="cuta">Inizia qui</button><button class="alt" data-act="cutb">Finisci qui</button><button class="alt" data-act="cut0">Ripristina</button></div></details><button class="alt" data-act="off" data-v="${id}">${off ? 'Rimetti nei flussi' : 'Non propormelo più'}</button></div>`;
   sheet = Media(over.querySelector('.media')); sheet.set(e, e.s);
   const d = over.querySelector('details'), sc = $('#scrub'); d.ontoggle = () => { const x = sheet?.time(); if (!d.open) { sheet?.scrub(null); return; } if (!x) { $('#cutinfo').textContent = 'Il video non è attivo.'; return; } sc.max = x.d; sc.value = x.clip.a; cutInfo(x.clip); };
   sc.oninput = () => sheet?.scrub(+sc.value);
@@ -263,7 +260,7 @@ function enter(i, keep) {
   run.m.set(e, s.side == 'sx');
   $('#pname').textContent = e.name; $('#plato').textContent = s.side ? (s.side == 'sx' ? 'Sinistra' : 'Destra') : '';
   $('#pph').textContent = s.sw ? 'Cambia lato' : s.prep ? 'Mettiti in posizione' : TYPE[typeOf(e)].name + ': ' + (typeOf(e) == 'attivo' && !e.d ? 'tieni e spingi' : TYPE[typeOf(e)].cue);
-  $('#phow').textContent = s.prep ? e.how : guarda(e.watch, cfg.lato); $('#pn').textContent = `${s.n + 1} di ${run.items.length}`;
+  $('#phow').textContent = s.prep ? e.how : e.watch; $('#pn').textContent = `${s.n + 1} di ${run.items.length}`;
   if (s.sw) say('Cambia lato. Destra.'); else if (s.prep) say(e.name + (s.side ? '. Lato sinistro.' : '.')); else beep(880, .3);
   tick(true);
 }
@@ -313,13 +310,12 @@ async function restore(ev) {
     const num = x => typeof x == 'number' && isFinite(x), merge = (a, b) => [...new Map([...a, ...b].map(x => [x.at, x])).values()].sort((x, y) => x.at - y.at);
     const ts = d.tests.filter(t => num(t?.at) && t.v).map(t => ({ at: t.at, v: Object.fromEntries([...TESTS, ...OLD].filter(q => num(t.v[q.k]?.sx) && num(t.v[q.k]?.dx)).map(q => [q.k, { sx: t.v[q.k].sx, dx: t.v[q.k].dx, dolore: !!t.v[q.k].dolore, ...(['sx', 'dx'].some(k => Array.isArray(t.v[q.k].m?.[k])) ? { m: Object.fromEntries(['sx', 'dx'].filter(k => Array.isArray(t.v[q.k].m[k])).map(k => [k, t.v[q.k].m[k].filter(num)])) } : {}) }])) })).filter(t => Object.keys(t.v).length);
     const ss = d.sessions.filter(s => num(s?.at) && num(s.secs)).map(s => ({ at: s.at, secs: s.secs, kind: ['pre', 'post'].includes(s.kind) ? s.kind : 'daily', sport: SPORT[s.sport] ? s.sport : null, ex: (s.ex || []).filter(x => exById[x]) }));
-    tests = merge(tests, ts); sessions = merge(sessions, ss); store.set('tests', tests); store.set('sessions', sessions); cfg.lato = ['sx', 'dx', 'pari'].includes(d.lato) ? d.lato : 'sx'; saveCfg(); route(); toast('Copia ripristinata');
+    tests = merge(tests, ts); sessions = merge(sessions, ss); store.set('tests', tests); store.set('sessions', sessions); route(); toast('Copia ripristinata');
   } catch { toast('Questo file non è una copia valida'); }
 }
 
 const A = {
   go: v => location.hash = v, kind(v) { cfg.kind = v; swaps = {}; saveCfg(); route(1); }, sport(v) { cfg.sport = v; swaps = {}; saveCfg(); route(1); }, dur(v) { cfg.dur[cfg.kind] = +v; swaps = {}; saveCfg(); route(1); },
-  lato(v) { cfg.lato = v; saveCfg(); route(1); },
   eq(v) { cfg.eq = cfg.eq.includes(v) ? cfg.eq.filter(x => x != v) : [...cfg.eq, v]; swaps = {}; saveCfg(); route(1); },
   swap(v) { swaps[v] = (swaps[v] || 0) + 1; route(1); }, zone(v) { zoneF = v; route(1); }, type(v) { typeF = v; route(1); }, info, start, close: closeOver,
   off(v) { cfg.off = cfg.off.includes(v) ? cfg.off.filter(x => x != v) : [...cfg.off, v]; saveCfg(); toast(cfg.off.includes(v) ? 'Escluso dai flussi' : 'Rimesso nei flussi'); closeOver(); },
@@ -336,7 +332,7 @@ const A = {
   step(v, b) { const t = TESTS[draft.i], k = b.dataset.k; setVal(k, (draft.v[t.k][k] ?? Math.round(rng(t)[1] / 2)) + +v); },
   del(v, b) { if (!b.dataset.sure) { b.dataset.sure = 1; b.textContent = 'Sicuro?'; b.classList.add('hot'); return; } if (b.dataset.k == 'test') { tests = tests.filter(t => t.at != v); store.set('tests', tests); } else { sessions = sessions.filter(t => t.at != v); store.set('sessions', sessions); } route(1); },
   copy() { navigator.clipboard.writeText(summary()).then(() => toast('Copiato: incollalo nella chat del progetto'), () => toast('Copia non riuscita')); },
-  backup() { saveFile(`mobilita-${ymd(new Date(), '-')}.json`, 'application/json', JSON.stringify({ app: 'mobilita', lato: cfg.lato, tests, sessions })); }, restore() { $('#file').click(); },
+  backup() { saveFile(`mobilita-${ymd(new Date(), '-')}.json`, 'application/json', JSON.stringify({ app: 'mobilita', tests, sessions })); }, restore() { $('#file').click(); },
   ics() { const d = new Date(last().at); d.setDate(d.getDate() + 30); const e = new Date(d); e.setDate(e.getDate() + 1); saveFile('prossimo-test.ics', 'text/calendar', ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Mobilita//IT', 'BEGIN:VEVENT', `UID:test-${last().at}@mobilita`, `DTSTAMP:${new Date().toISOString().replace(/[-:]|\.\d+/g, '')}`, `DTSTART;VALUE=DATE:${ymd(d)}`, `DTEND;VALUE=DATE:${ymd(e)}`, 'SUMMARY:Test di mobilità', 'BEGIN:VALARM', 'ACTION:DISPLAY', 'DESCRIPTION:Test di mobilità', 'TRIGGER:PT9H', 'END:VALARM', 'END:VEVENT', 'END:VCALENDAR'].join('\r\n')); } };
 document.addEventListener('click', e => { const b = e.target.closest('[data-act]'); if (b) A[b.dataset.act](b.dataset.v, b); });
 function route(keep) {

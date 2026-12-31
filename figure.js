@@ -87,5 +87,5 @@ function viewBox(ex, mirror) {
   return `${q(cx - w / 2)} ${q(-(h - 12))} ${q(w)} ${q(h)}`;
 }
 const floor = '<rect x="-900" y="0" width="1800" height="600" fill="#e8638c"/>';
-const figBody = (ex, p, mirror) => `<g fill="none" stroke-linecap="round" stroke-linejoin="round"${mirror ? ' transform="scale(-1 1)"' : ''}>${floor}${drawFig(ex, p)}</g>`;
+const figBody = (ex, p, mirror) => `<g fill="none" stroke-linecap="round" stroke-linejoin="round"${mirror ? ' transform="scale(-1 1)"' : ''}>${ex.top ? floor.replace('y="0"', 'y="-600"').replace('height="600"', 'height="1200"') : floor}${drawFig(ex, p)}</g>`;
 const thumb = (ex, mirror) => { const P = poses(ex); return `<svg class="thumb" viewBox="${viewBox(ex, mirror)}" preserveAspectRatio="xMidYMax meet" aria-hidden="true">${figBody(ex, P[ex.show ?? P.length - 1], mirror)}</svg>`; };

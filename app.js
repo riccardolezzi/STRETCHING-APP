@@ -62,11 +62,12 @@ const V = {
     const l = last(), d = dueIn();
     view.innerHTML = `<div class="stage"><h1>Test di mobilità</h1><svg id="hero" aria-hidden="true"></svg></div><div class="in">
       <p style="margin-top:18px">${TESTS.length} prove, sinistra e destra separate. Circa 10 minuti, con un metro e un letto o una sedia.</p>
-      <p class="mute">Fallo sempre nelle stesse condizioni: scalzo, stessa ora, dopo 3 minuti di movimento leggero, non subito dopo un allenamento. Fermati se senti dolore.</p>
+      <p class="mute">Fallo sempre nelle stesse condizioni: scalzo, stessa ora, dopo 3 minuti di movimento leggero, non subito dopo un allenamento. Ripeti ogni misura 3 volte e tieni la migliore. Fermati se senti dolore.</p>
       ${l ? `<p>Ultimo test: ${day(l.at)}. ${d > 0 ? `Il prossimo è tra ${plural(d, 'giorno', 'giorni')}.` : '<span class="hot">È ora di rifarlo.</span>'}</p>` : ''}
       <button class="go" data-act="teststart">${l ? 'Rifai il test' : 'Inizia il test'}</button>
       ${l ? '<p style="margin-top:12px"><button class="alt" data-act="ics">Metti il prossimo in calendario</button></p>' : ''}
-      <p class="mute" style="margin-top:18px">I punteggi da 0 a 100 usano una scala fatta per questa app. Servono a seguire i tuoi progressi, non sono una valutazione medica.</p></div>`;
+      <details style="margin-top:18px"><summary>Come si calcola il punteggio</summary><p class="mute">Va da 0 a 100. Dove esiste uno studio adatto, 60 è la media di persone sane e 20 punti in più o in meno sono uno scarto normale tra una persona e l’altra.</p><p class="mute">Valori presi da studi: ${TESTS.filter(t => t.src).map(t => ZONES[t.z].toLowerCase()).join(', ')}. Per le altre zone (${TESTS.filter(t => !t.src).map(t => ZONES[t.z].toLowerCase()).join(', ')}) la scala è una stima fatta per questa app.</p><p class="mute">Fonti: <a href="https://data.mendeley.com/datasets/s9k2p7x2wv/1" target="_blank" rel="noopener">caviglie</a>, <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC8971043" target="_blank" rel="noopener">femorali</a>, <a href="https://pubmed.ncbi.nlm.nih.gov/20617908/" target="_blank" rel="noopener">flessori</a>, <a href="https://core.ac.uk/download/83985149.pdf" target="_blank" rel="noopener">adduttori</a>, <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC3418115" target="_blank" rel="noopener">busto</a>.</p></details>
+      <p class="mute">Serve a seguire i tuoi progressi, non è una valutazione medica.</p></div>`;
     animate($('#hero'), TESTS[0].ex, true);
   },
   esercizi() {

@@ -53,3 +53,4 @@ textarea{width:100%;min-height:90px;border-radius:12px;border:1.5px solid var(--
 .senti{background:var(--soft);border-left:4px solid var(--mat);border-radius:0 12px 12px 0;padding:12px 14px;margin:16px 0}.senti p{margin:4px 0 0}
 #phow{max-width:46ch;color:#c6d5dc;width:100%}#phow p{margin:0 auto 10px}#phow b{color:#eef3f5}#phow .psenti{color:#ffb287;font-weight:700}#phow ul{list-style:disc;text-align:left;margin:4px auto 12px;padding-left:20px;width:fit-content}
 #over.play .time{font-size:clamp(60px,12vh,104px)}
+label.ck:has(#diario){margin:14px 0 10px}#diario{flex:none}

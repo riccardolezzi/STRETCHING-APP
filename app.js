@@ -115,7 +115,7 @@ function testStep() {
   const opts = (k, l) => `<div class="opts">${l.map(([txt, s]) => `<button data-act="opt" data-k="${k}" data-v="${s}" aria-pressed="${v[k] == s}">${txt}</button>`).join('')}</div>`;
   const num = (k, n) => `<div class="cm"><button data-act="step" data-k="${k}" data-v="-${stepBy(t)}" aria-label="Meno">−</button><output id="o-${k}">${show(t, v[k])}</output><button data-act="step" data-k="${k}" data-v="${stepBy(t)}" aria-label="Più">+</button></div>${t.cm ? `<input type="range" id="r-${k}" data-k="${k}" min="${t.cm[0]}" max="${t.cm[1]}" step="0.5" value="${v[k] ?? t.cm[1] / 2}" aria-label="${t.unit}, ${n}">` : ''}`;
   const one = (k, n) => `<div class="side"><h3>${n}</h3>${t.deg ? `<button class="${v[k] == null ? 'go' : 'alt'} meas" data-act="measure" data-v="${k}">${v[k] == null ? 'Misura col telefono' : 'Misura di nuovo'}</button>${num(k, n)}<details class="eye"><summary>Senza sensori: rispondi a occhio</summary>${opts(k, t.opt)}</details>` : t.cm ? num(k, n) : opts(k, t.opt)}</div>`;
-  view.innerHTML = `<div class="stage"><div class="row" style="justify-content:space-between"><span>Prova ${i + 1} di ${TESTS.length}</span><button data-act="testquit" style="min-height:44px">Esci</button></div><h1 style="padding-bottom:14px">${t.name}</h1></div><div class="media" id="tmedia"></div><div class="in"><div class="row" style="justify-content:space-between;margin-top:12px"><span class="mute" style="flex:1">${t.z ? ZONES[t.z] : 'Prova d’insieme'}</span><button class="alt" data-act="tdraw">${tDraw ? 'Vedi il video' : 'Vedi il disegno'}</button></div><p style="margin-top:12px">${t.how}</p>${!tDraw && VNOTE[t.k] ? `<p class="mute">${VNOTE[t.k]}</p>` : ''}${t.cm ? `<p class="mute">${t.unit}. Usa il cursore o i tasti.</p>` : t.deg ? '<p class="mute">Alza il volume: la voce ti dice quando partire. Il valore è confermato solo dopo 3 secondi fermi nella stessa posizione.</p>' : ''}
+  view.innerHTML = `<div class="stage"><div class="row" style="justify-content:space-between"><span>Prova ${i + 1} di ${TESTS.length}</span><button data-act="testquit" style="min-height:44px">Esci</button></div><h1 style="padding-bottom:14px">${t.name}</h1></div><div class="media" id="tmedia"></div><div class="in"><div class="row" style="justify-content:space-between;margin-top:12px"><span class="mute" style="flex:1">${t.z ? ZONES[t.z] : 'Prova d’insieme'}</span><button class="alt" data-act="tdraw">${tDraw ? 'Vedi il video' : 'Vedi il disegno'}</button></div><p style="margin-top:12px">${t.how}</p>${!tDraw && VNOTE[t.k] ? `<p class="mute">${VNOTE[t.k]}</p>` : ''}${t.cm ? `<p class="mute">${t.unit}. Usa il cursore o i tasti.</p>` : t.deg ? '<p class="mute">Alza il volume: la voce ti dice quando partire. Il valore è confermato solo se il numero resta uguale per 3 secondi.</p>' : ''}
     ${t.one ? one('sx', 'Misura') : one('sx', 'Sinistra') + one('dx', 'Destra')}<label class="ck"><input type="checkbox" id="pain"${v.dolore ? ' checked' : ''}>Ho sentito dolore, non solo tiro</label>
     <div class="row" style="flex-wrap:nowrap;margin-top:8px">${i ? '<button class="alt" data-act="testback">Indietro</button>' : ''}<button class="go" id="next" data-act="testnext"${ready ? '' : ' disabled'}>${i == TESTS.length - 1 ? 'Vedi il risultato' : 'Avanti'}</button></div></div>`;
   tMedia?.end(); tMedia = Media($('#tmedia'), null, () => !tDraw); tMedia.set(t.ex, true);
@@ -137,23 +137,22 @@ async function measure(k) {
   if (!O) return toast('Questo dispositivo non ha i sensori: rispondi a occhio');
   if (O.requestPermission) { let ok; try { ok = await O.requestPermission(); } catch { ok = 'denied'; } if (ok != 'granted') return toast('Sensori non permessi. Chiudi e riapri l’app per riprovare, o rispondi a occhio'); }
   if (met || !draft || TESTS[draft.i] != t) return;
-  tMedia?.end(); tMedia = null; wake(); const feed = Meter({ turn: t.turn, side: k, prep: t.prep }), lato = k == 'sx' ? 'Sinistra' : 'Destra'; let seen = 0, last = null, sec = 0;
+  tMedia?.end(); tMedia = null; wake(); const feed = Meter({ turn: t.turn, side: k, calm: t.ex.phone == 'foot' ? 1500 : 1000 }), lato = k == 'sx' ? 'Sinistra' : 'Destra'; let seen = 0, last = null, sec = 0;
   over.className = 'play'; over.hidden = false;
-  over.innerHTML = `<div class="top"><button data-act="mstop">Annulla</button><span></span></div><div class="media anim"><svg aria-hidden="true"></svg></div><div class="pbody"><h1>${t.name}</h1><span class="lato">${lato}</span><div class="phase" id="mph">Mettiti in posizione</div><div class="time" id="mt" role="timer">${t.prep}</div><p id="mh">${t.start}</p></div>`;
+  over.innerHTML = `<div class="top"><button data-act="mstop">Annulla</button><span></span></div><div class="media anim"><svg aria-hidden="true"></svg></div><div class="pbody"><h1>${t.name}</h1><span class="lato">${lato}</span><div class="phase" id="mph">Mettiti in posizione</div><div class="time" id="mt" role="timer">5</div><p id="mh">${t.start}</p></div>`;
   animate(over.querySelector('svg'), t.ex, k == 'sx');
   say(`${lato}. ${t.start}`);
   const on = e => {
     if (e.beta == null || e.gamma == null) return; seen = 1; if (!met) return;
     const m = feed(performance.now(), [e.alpha || 0, e.beta, e.gamma]);
     if (m.phase == 'attesa') { if (m.left != last && m.left <= 3 && m.left > 0) beep(520); last = m.left; $('#mt').textContent = m.left; return; }
-    if (m.ev == 'fermo') { $('#mph').textContent = 'Resta fermo'; $('#mt').textContent = '3'; }
-    if (m.phase == 'zero') $('#mt').textContent = Math.max(1, Math.ceil((HOLD - m.hold) / 1000));
-    if (m.ev == 'via') { beep(880, .3); say(t.go); $('#mph').textContent = 'Vai'; $('#mh').textContent = t.go + ' Poi resta fermo 3 secondi nel punto massimo: se ti muovi il conto riparte.'; sec = 0; }
+    if (m.ev == 'fermo') { $('#mph').textContent = 'Resta fermo'; $('#mt').textContent = '…'; }
+    if (m.ev == 'via') { beep(880, .3); say(t.go); $('#mph').textContent = 'Vai'; $('#mh').textContent = t.go + ' Poi resta fermo 3 secondi nel punto massimo: se il numero cambia il conto riparte.'; sec = 0; }
     if (m.ev == 'verso') { say('Dall’altra parte.'); $('#mph').textContent = 'Dall’altra parte'; sec = 0; }
     if (m.phase == 'via') {
       $('#mt').textContent = m.now + '°';
       const n = m.hold > 500 ? Math.ceil((HOLD - m.hold) / 1000) : 0; // conto alla rovescia mentre resti fermo
-      if (n != sec) { if (n) { $('#mph').textContent = `Resta fermo: ${n}`; beep(620, .08); } else if (m.ev != 'verso') $('#mph').textContent = sec ? 'Ti sei mosso: riparto' : 'Vai'; sec = n; }
+      if (n != sec) { if (n) { $('#mph').textContent = `Resta fermo: ${n}`; beep(620, .08); } else if (m.ev != 'verso') $('#mph').textContent = sec ? 'Numero cambiato: riparto' : 'Vai'; sec = n; }
     }
     if (m.ev == 'fatto') { const n = clamp(m.value, ...t.deg); stopM(); beep(990, .4); say(`Fatto. ${n} gradi.`); setVal(k, n); toast(`${lato}: ${n} gradi`); }
   };

@@ -16,7 +16,7 @@ App web di mobilità: test ogni 30 giorni, flussi da 8/15/22 minuti sulle zone p
 - Testi originali. I video si mostrano solo col lettore ufficiale di YouTube e non si scaricano.
 - Il lato sinistro lavora sempre almeno quanto il destro. Se è più rigido di 15 punti fa 2 minuti contro 1.
 - Test: 60 = media delle persone sane, 20 punti = una deviazione standard. Senza studio adatto (`src` assente) la scala è una stima. Rotazione interna dell'anca: media a metà tra PMC8971043 (40) e PMC9657721 (27).
-- 7 prove si misurano in gradi col telefono: si azzera da fermo e conferma il valore solo dopo 3 secondi fermi nella stessa posizione (se ti muovi il conto riparte). Senza sensori si risponde a occhio.
+- 7 prove si misurano in gradi col telefono: 5 secondi per mettersi in posizione, si azzera da fermo e conferma il valore solo se il numero mostrato resta uguale per 3 secondi (se cambia il conto riparte). Senza sensori si risponde a occhio.
 - Zona con più prove: metà media, metà prova peggiore. Gli esercizi in `fav` passano avanti se quella prova è sotto 60.
 - Lo squat a braccia alte è una prova d'insieme: non entra nel totale e non cambia i flussi.
 - Ogni esercizio è attivo, passivo o massaggio (`typeOf` in `data2.js`).

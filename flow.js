@@ -6,14 +6,14 @@ const scoreOf = (t, v) => v == null ? null : Math.round(clamp(t.f ? t.f(v) : v, 
 // test: { at, v: { prova: { sx, dx, dolore } } }
 function testScores(test) {
   const r = {};
-  for (const t of [...TESTS, ...OLD]) { const v = test?.v?.[t.k]; if (!v) continue; const sx = scoreOf(t, v.sx), dx = scoreOf(t, v.dx); if (sx != null && dx != null) r[t.k] = { t, sx, dx, avg: (sx + dx) / 2, dolore: !!v.dolore, raw: v }; }
+  for (const t of [...TESTS, ...OLD]) { const v = test?.v?.[t.k]; if (!v) continue; const m = t.insieme && v.sx != null && v.dx != null ? (v.sx + v.dx) / 2 : null, sx = scoreOf(t, m ?? v.sx), dx = scoreOf(t, m ?? v.dx); if (sx != null && dx != null) r[t.k] = { t, sx, dx, avg: (sx + dx) / 2, dolore: !!v.dolore, raw: v }; }
   return r;
 }
 // Zona con più prove: metà media e metà prova peggiore, così un movimento molto rigido non si nasconde dietro uno buono
 function zoneScores(test) {
   const g = {}, r = {}, mix = a => Math.round((a.reduce((x, y) => x + y, 0) / a.length + Math.min(...a)) / 2);
   for (const s of Object.values(testScores(test))) if (s.t.z) (g[s.t.z] ??= []).push(s);
-  for (const z in g) { const sx = mix(g[z].map(s => s.sx)), dx = mix(g[z].map(s => s.dx)); r[z] = { sx, dx, avg: (sx + dx) / 2, dolore: g[z].some(s => s.dolore), parts: g[z] }; }
+  for (const z in g) { const sx = mix(g[z].map(s => s.sx)), dx = mix(g[z].map(s => s.dx)); r[z] = { sx, dx, avg: (sx + dx) / 2, dolore: g[z].some(s => s.dolore), parts: g[z], insieme: g[z].every(s => s.t.insieme) }; }
   return r;
 }
 const total = z => { const a = Object.values(z); return a.length ? Math.round(a.reduce((s, x) => s + x.avg, 0) / a.length) : null; };

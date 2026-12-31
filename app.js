@@ -11,6 +11,15 @@ let cfg = { kind: 'daily', sport: 'calcio', dur: { daily: 15, pre: 7, post: 7 },
 let swaps = {}, draft = store.get('draft', null)?.ver == 2 ? store.get('draft') : null, zoneF = 'tutte', typeF = 'tutti', find = '';
 const saveCfg = () => store.set('cfg', cfg);
 navigator.storage?.persist?.().catch(() => {});
+// Aperta dall'icona sulla Home oppure in una scheda del browser. In Safari i dati di un sito poco usato si possono cancellare, nell'app sulla Home no
+const inHome = navigator.standalone === true || matchMedia('(display-mode: standalone)').matches;
+const isIOS = /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform == 'MacIntel' && navigator.maxTouchPoints > 1), isPhone = isIOS || /Android/.test(navigator.userAgent);
+const installa = () => {
+  const dati = tests.length || sessions.length;
+  if (inHome) return dati ? '' : '<div class="note"><b>Usavi già l’app in Safari?</b><p class="mute">Qui parti da zero. In Safari tocca “Salva una copia” in Progressi, poi ripristinala qui.</p><button class="alt" data-act="go" data-v="progressi">Vai a Progressi</button></div>';
+  if (!isPhone) return '';
+  return `<div class="note"><b>Installa l’app</b><p class="mute">Ora la stai usando nel browser, dove i dati possono andare persi. Mettila sulla schermata Home:</p><ol class="passi">${dati ? '<li>Tocca “Salva una copia” qui sotto: i tuoi dati non passano da soli.</li>' : ''}${isIOS ? '<li>In Safari tocca Condividi, il quadrato con la freccia in su.</li><li>Scegli “Aggiungi alla schermata Home”.</li>' : '<li>In Chrome apri il menu con i tre puntini.</li><li>Scegli “Aggiungi a schermata Home” o “Installa app”.</li>'}<li>Da ora apri l’app solo dalla nuova icona.</li>${dati ? '<li>Lì vai in Progressi e tocca “Ripristina una copia”.</li>' : ''}</ol>${dati ? '<button class="alt" data-act="backup">Salva una copia</button>' : ''}</div>`;
+};
 
 let tT; function toast(m) { const t = $('#toast'); t.textContent = m; t.classList.add('on'); clearTimeout(tT); tT = setTimeout(() => t.classList.remove('on'), 3200); }
 const day = t => new Date(t).toLocaleDateString('it-IT', { day: 'numeric', month: 'short', year: 'numeric' });
@@ -43,7 +52,7 @@ const V = {
     const f = flow(), d = dueIn(), Z = zoneScores(last());
     const zs = [...new Set(f.items.map(i => exById[i.id].z))].sort((a, b) => need(Z[b]) - need(Z[a])).slice(0, 3).map(z => ZONES[z].toLowerCase());
     const title = { daily: 'Stretch di oggi', pre: 'Pre ' + cfg.sport, post: 'Post ' + cfg.sport }[cfg.kind];
-    view.innerHTML = `<div class="stage"><h1>${title}</h1>${seg('kind', cfg.kind, [['daily', 'Ogni giorno'], ['pre', 'Pre'], ['post', 'Post']])}</div><div class="in">
+    view.innerHTML = `<div class="stage"><h1>${title}</h1>${seg('kind', cfg.kind, [['daily', 'Ogni giorno'], ['pre', 'Pre'], ['post', 'Post']])}</div><div class="in">${installa()}
       ${cfg.kind != 'daily' ? seg('sport', cfg.sport, Object.entries(SPORT).map(([k, s]) => [k, s.name])) : ''}
       ${seg('dur', cfg.dur[cfg.kind], DUR[cfg.kind].map(m => [m, m + ' min']))}
       <h2 class="sub">Cosa hai a disposizione</h2><div class="chips">${[['terra', 'Posso stare a terra'], ['muro', 'Muro o palo'], ['rialzo', 'Panca o divano'], ['sbarra', 'Sbarra per trazioni'], ['elastico', 'Elastico'], ['rullo', 'Rullo di gomma'], ['palla', 'Palla dura'], ['bastone', 'Bastone o scopa']].map(([k, t]) => `<button data-act="eq" data-v="${k}" aria-pressed="${cfg.eq.includes(k)}">${t}</button>`).join('')}</div>
@@ -87,9 +96,10 @@ const V = {
         return `<div class="zone"><h3><span>${ZONES[z]}</span><span class="mute">${dp == null ? '' : (dp > 0 ? '+' : '') + dp}</span></h3>${s.insieme ? bar('Insieme', s.sx, '#3f87c9') : bar('Sinistra', s.sx, '#3f87c9') + bar('Destra', s.dx, 'var(--mat)')}${s.parts.length > 1 || s.parts[0].t.deg || s.parts[0].t.cm ? `<ul class="parts">${s.parts.map(partLine).join('')}</ul>` : ''}${s.dolore ? '<p class="hot">Dolore segnalato: zona esclusa dai flussi. Se non passa, falla vedere a un fisioterapista.</p>' : Math.abs(df) >= 15 ? `<p class="mute" style="margin:6px 0 0">${df > 0 ? 'Sinistra più rigida: riceve più tempo.' : 'Destra più rigida: riceve più tempo.'}</p>` : ''}</div>`; }).join('')}${testScores(l).squat ? `<div class="zone"><h3><span>Squat a braccia alte</span></h3>${bar('Insieme', testScores(l).squat.sx, 'var(--mat)')}<p class="mute" style="margin:6px 0 0">${rawOf(TESTS.find(t => t.k == 'squat'), l.v.squat.sx)} dal muro. Mette insieme caviglie, anche, busto e spalle. Non entra nel totale.</p></div>` : ''}` : '<div class="note"><b>Qui vedrai le tue zone</b><p class="mute">Fai il primo test per avere punteggi e differenza tra sinistra e destra.</p><button class="alt" data-act="go" data-v="test">Vai al test</button></div>' + tempo}
       ${sessions.length ? '<h2>Ultime sessioni</h2>' : ''}<ul>${sessions.slice(-8).reverse().map(s => `<li class="ex"><span style="flex:1"><b>${label(s)}</b><span class="mute">${day(s.at)}, ${Math.max(1, Math.round(s.secs / 60))} min</span></span>${del('session', s.at)}</li>`).join('')}</ul>
       ${tests.length ? `<h2>Test fatti</h2><ul>${tests.slice().reverse().map(t => `<li class="ex"><span style="flex:1"><b>${total(zoneScores(t))} su 100</b><span class="mute">${day(t.at)}</span></span>${del('test', t.at)}</li>`).join('')}</ul>` : ''}
-      <h2>I tuoi dati</h2><p class="mute">Restano solo su questo telefono. Fai una copia ogni tanto, soprattutto prima di cambiare telefono.</p><div class="row"><button class="alt" data-act="backup">Salva una copia</button><button class="alt" data-act="restore">Ripristina una copia</button></div><input type="file" id="file" accept=".json,application/json" hidden></div>`;
+      <h2>I tuoi dati</h2><p class="mute">Si salvano da soli dopo ogni sessione e ogni test, solo su questo telefono. <span id="prot"></span></p><p class="mute">Salva una copia prima di togliere l’icona o cambiare telefono.</p><div class="row"><button class="alt" data-act="backup">Salva una copia</button><button class="alt" data-act="restore">Ripristina una copia</button></div><input type="file" id="file" accept=".json,application/json" hidden></div>`;
     if ($('#chart')) { drawChart(); }
     $('#file').onchange = restore;
+    navigator.storage?.persisted?.().then(ok => { if (ok && $('#prot')) $('#prot').textContent = 'Il telefono conferma che non li cancellerà per fare spazio.'; }).catch(() => {});
   } };
 const rawOf = (t, v) => t.cm ? String(v).replace('.', ',') + ' cm' : t.deg ? v + '°' : '';
 const partLine = s => `<li><span>${s.t.name || 'Prova della prima versione'}</span><span>${s.sx == s.dx ? s.sx : s.sx + ' e ' + s.dx}${s.t.cm || s.t.deg ? ` <small>(${rawOf(s.t, s.raw.sx)}, ${rawOf(s.t, s.raw.dx)})</small>` : ''}</span></li>`;

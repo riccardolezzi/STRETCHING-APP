@@ -3,21 +3,26 @@
 App web di mobilità: test ogni 30 giorni, flussi da 8/15/22 minuti sulle zone più rigide, sessioni prima e dopo lo sport da 3/7/15 minuti. HTML, CSS e JavaScript senza build. Ogni push su `main` aggiorna la pagina.
 
 ## File
-- `data.js`: zone, 44 esercizi con animazione disegnata, sport, 9 prove del test.
+- `data.js`: zone, 44 esercizi con animazione disegnata, sport, 13 prove del test (`TESTS`) e quelle della prima versione (`OLD`, solo per leggere i test salvati).
 - `data2.js`: 135 esercizi in una tabella, senza animazione (si vedono solo col video).
 - `videos.js`: per ogni esercizio i tratti YouTube `video:inizio:fine` in secondi.
 - `flow.js`: punteggi e costruzione dei flussi. Blocchi da 60 o 120 secondi, anche per lato.
+- `sensor.js`: angoli dai sensori del telefono (inclinazione e rotazione), con riconoscimento di partenza e punto massimo.
 - `app.js`: schermate, lettore, allenamento guidato, dati salvati sul telefono.
 - `figure.js`: figura animata. `sw.js`: uso senza internet, cambiare il nome della cache a ogni versione.
 
 ## Scelte
 - Testi originali. I video si mostrano solo col lettore ufficiale di YouTube e non si scaricano.
 - Il lato sinistro lavora sempre almeno quanto il destro. Se è più rigido di 15 punti fa 2 minuti contro 1.
-- Test: 60 = media delle persone sane, 20 punti = una deviazione standard. Senza studio adatto (`src` assente) la scala è una stima.
+- Test: 60 = media delle persone sane, 20 punti = una deviazione standard. Senza studio adatto (`src` assente) la scala è una stima. Rotazione interna dell'anca: media a metà tra PMC8971043 (40) e PMC9657721 (27).
+- 7 prove si misurano in gradi col telefono: si azzera da fermo e legge quando ti fermi 2 secondi. Senza sensori si risponde a occhio.
+- Zona con più prove: metà media, metà prova peggiore. Gli esercizi in `fav` passano avanti se quella prova è sotto 60.
+- Lo squat a braccia alte è una prova d'insieme: non entra nel totale e non cambia i flussi.
 - Ogni esercizio è attivo, passivo o massaggio (`typeOf` in `data2.js`).
 - Il codice è pubblico: niente dati personali qui dentro.
 
 ## Da fare
+0. Provare i sensori su un iPhone vero: finora provati solo con dati simulati.
 1. Lato da curare scelto da ogni persona (sinistro, destro, nessuno), al posto della regola fissa e nei testi di `data.js` e `data2.js`.
 2. Altri esercizi, verso i 300.
 3. Staccarsi da YouTube: aggiungere a `videos.js` la possibilità di usare un file video proprio, un esercizio alla volta.

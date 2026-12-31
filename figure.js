@@ -61,8 +61,12 @@ function drawFig(ex, p) {
   const hf = hi.filter(x => Array.isArray(x) && x[0][1] == 'f' && x[0] != 'to').map(x => x[1]).join('');
   const hn = hi.filter(x => !(Array.isArray(x) && x[0][1] == 'f' && x[0] != 'to')).map(x => Array.isArray(x) ? x[1] : x).join('');
   const strap = ex.strap == 'foot' ? ln(j.an[2], j.ln[2], 3, '#ffd9e3') : ex.strap == 'hands' ? ln(j.an[2], j.af[2], 3, '#ffd9e3') : '';
-  if (ex.front) o += leg(j.lf, j.ga, S, K) + leg(j.ln, j.fa, S, K) + torso() + hf + head + arm(j.af, S, W) + arm(j.an, S, W) + hn + strap;
-  else o += arm(j.af, Sd, Wd) + leg(j.lf, j.ga, Sd, Kd) + hf + torso() + head + leg(j.ln, j.fa, S, K) + strap + arm(j.an, S, W) + hn;
+  // Telefono: nel calzino, in mano o contro il petto
+  const cell = (c, g) => `<rect transform="translate(${pt(c)}) rotate(${q(g)})" x="-4.5" y="-8" width="9" height="16" rx="2" fill="#1c0a19" stroke="#ffd9e3" stroke-width="1.5"/>`;
+  const dirOf = (a, b) => Math.atan2(b[0] - a[0], b[1] - a[1]) * 180 / Math.PI, far = (a, b, k) => { const n = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1; return [b[0] + (b[0] - a[0]) / n * k, b[1] + (b[1] - a[1]) / n * k]; };
+  const phone = ex.phone == 'foot' ? cell(mix(j.ln[2], j.ln[1], .22), dirOf(j.ln[2], j.ln[1])) : ex.phone == 'hand' ? cell(far(j.an[1], j.an[2], 7), dirOf(j.an[1], j.an[2])) : ex.phone == 'chest' ? cell(mix(j.hip, j.sh, .72), 0) : '';
+  if (ex.front) o += leg(j.lf, j.ga, S, K) + leg(j.ln, j.fa, S, K) + torso() + hf + head + arm(j.af, S, W) + arm(j.an, S, W) + hn + strap + phone;
+  else o += arm(j.af, Sd, Wd) + leg(j.lf, j.ga, Sd, Kd) + hf + torso() + head + leg(j.ln, j.fa, S, K) + strap + arm(j.an, S, W) + hn + phone;
   return o;
 }
 const lerpA = (a, b, k) => { const r = []; for (let i = 0; i < Math.max(a.length, b.length); i++) r[i] = a[i] == null || b[i] == null ? (b[i] ?? a[i]) : a[i] + (b[i] - a[i]) * k; return r; };

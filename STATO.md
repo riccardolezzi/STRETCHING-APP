@@ -38,3 +38,4 @@ Confrontati testo, disegno e fotogrammi del video per le 13 prove e i 179 eserci
 - Tempo di stretching: `minuti()` somma le sessioni salvate per settimana (dal lunedì), mese e anno. Nel file di "Salva una copia" ci sono `riassunto` e `tempo`, solo da leggere: il ripristino usa `tests` e `sessions` e li ricalcola.
 - `data3.js`: per ogni esercizio com'è fatto bene, trucchi da evitare e dove si sente (tira, lavora, preme, movimento). Obbligatorio per ogni esercizio nuovo. La voce legge dove si sente e poi i trucchi, uno alla volta (`frasi`).
 - "Diario personale" in Progressi (`cfg.diario`, spento in partenza): copia negli appunti `{app, sessions}` per il diario di chi lo usa. Non cambiare i campi delle sessioni.
+- Con l'indirizzo del diario salvato ('cfg.dlink', solo sul telefono, mai nel codice) c'è "Manda al diario": link con le ultime 30 sessioni dopo '#sess-' ('diarioUrl').

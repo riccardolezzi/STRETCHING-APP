@@ -1,5 +1,5 @@
 // Senza internet l'app si apre con l'ultima versione salvata; con internet prende sempre la più recente.
-const C = 'mobilita-27', F = ['./', 'index.html', 'style.css', 'figure.js', 'data.js', 'data2.js', 'data3.js', 'videos.js', 'flow.js', 'sensor.js', 'app.js', 'manifest.webmanifest', 'icon-180.png', 'icon-192.png', 'icon-512.png'];
+const C = 'mobilita-28', F = ['./', 'index.html', 'style.css', 'figure.js', 'data.js', 'data2.js', 'data3.js', 'videos.js', 'flow.js', 'sensor.js', 'app.js', 'manifest.webmanifest', 'icon-180.png', 'icon-192.png', 'icon-512.png'];
 addEventListener('install', e => { e.waitUntil(caches.open(C).then(c => c.addAll(F.map(f => new Request(f, { cache: 'reload' }))))); skipWaiting(); });
 addEventListener('activate', e => e.waitUntil(caches.keys().then(k => Promise.all(k.filter(x => x.startsWith('mobilita-') && x != C).map(x => caches.delete(x)))).then(() => clients.claim())));
 addEventListener('fetch', e => {

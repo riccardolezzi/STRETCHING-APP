@@ -55,3 +55,5 @@ textarea{width:100%;min-height:90px;border-radius:12px;border:1.5px solid var(--
 #over.play .time{font-size:clamp(60px,12vh,104px)}
 label.ck:has(#diario){margin:14px 0 10px}#diario{flex:none}
 .ricky{margin-top:22px;border-top:1px solid var(--line);padding-top:16px}.ricky label.ck:has(#diario){margin:8px 0 10px}
+a.go{display:block;text-align:center;text-decoration:none;margin:4px 0 14px}.dlab{display:block;font-weight:600}.dlab input{display:block;width:100%;margin-top:6px;font-weight:400}
+a.go{line-height:54px;padding:0}.dlab input{min-height:48px;padding:0 12px;border:1.5px solid var(--line);border-radius:12px;background:var(--bg)}

@@ -324,5 +324,12 @@ function route(keep) {
   tMedia?.end(); tMedia = null; V[k](); view.scrollTop = keep === 1 ? y : 0;
 }
 addEventListener('hashchange', () => route()); route();
-if ('serviceWorker' in navigator && /^https:|localhost/.test(location.origin)) navigator.serviceWorker.register('sw.js').catch(() => {});
+if ('serviceWorker' in navigator && /^https:|localhost/.test(location.origin)) {
+  // Versione nuova: la pagina si ricarica da sola, mai durante una misura o una sessione
+  const sw = navigator.serviceWorker, had = !!sw.controller; let nuova = false;
+  const cambia = () => { if (nuova && !met && !run && over.hidden) { nuova = false; location.reload(); } };
+  sw.addEventListener('controllerchange', () => { if (had) { nuova = true; cambia(); } });
+  sw.register('sw.js', { updateViaCache: 'none' }).then(r => document.addEventListener('visibilitychange', () => { if (!document.hidden) r.update().catch(() => {}); })).catch(() => {});
+  setInterval(cambia, 3000);
+}
 }

@@ -178,4 +178,17 @@ y-SfvDxgGU1h8 SfvDxgGU1h8:14:22
 y-sijXPxpFjhw sijXPxpFjhw:14:23
 y-J3IakR0sO90 J3IakR0sO90:14:25
 y-CKj_0TdVcsQ CKj_0TdVcsQ:14:25
-y-YP411fLqsrQ YP411fLqsrQ:14:24`.split('\n').map(r => { const [k, ...v] = r.split(' '); return [k, v.map(x => { const [id, a, b] = x.split(':'); return { id, a: +a, b: +b }; })]; }));
+y-YP411fLqsrQ YP411fLqsrQ:14:24
+test-cav Clutk_VsgUY:7:22
+test-squat sAH_UtSi12M:1:18
+test-busto uGl-AG4C1Wc:10:18
+test-ancae NQR5quF7grU:7:23
+test-ancai NQR5quF7grU:7:23
+test-gamba M00662zLzTc:9:22
+test-ancaf AUTDRUJX_NI:8:22
+test-add AWWF4nimzhk:8:28
+test-alto cRitcfrN4_A:59.5:69
+test-pol aXRX1Cq4UeM:0:16 t3wGeSV2I88:1:18
+test-fle FIzXoyKJNkM:22:33
+test-spalle H519oYmSiLY:6:11 8B5I6x1INFM:7:13
+test-spalli H519oYmSiLY:12:16 8B5I6x1INFM:14:19`.split('\n').map(r => { const [k, ...v] = r.split(' '); return [k, v.map(x => { const [id, a, b] = x.split(':'); return { id, a: +a, b: +b }; })]; }));

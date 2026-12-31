@@ -109,15 +109,16 @@ function drawChart() {
 
 // Test guidato
 const show = (t, v) => v == null ? '–' : rawOf(t, v), rng = t => t.cm || t.deg, stepBy = t => t.cm ? .5 : 1;
+let tMedia = null, tDraw = false; // nel test: video o disegno
 function testStep() {
   const i = draft.i, t = TESTS[i], v = draft.v[t.k] ??= {}, ready = v.sx != null && v.dx != null;
   const opts = (k, l) => `<div class="opts">${l.map(([txt, s]) => `<button data-act="opt" data-k="${k}" data-v="${s}" aria-pressed="${v[k] == s}">${txt}</button>`).join('')}</div>`;
   const num = (k, n) => `<div class="cm"><button data-act="step" data-k="${k}" data-v="-${stepBy(t)}" aria-label="Meno">−</button><output id="o-${k}">${show(t, v[k])}</output><button data-act="step" data-k="${k}" data-v="${stepBy(t)}" aria-label="Più">+</button></div>${t.cm ? `<input type="range" id="r-${k}" data-k="${k}" min="${t.cm[0]}" max="${t.cm[1]}" step="0.5" value="${v[k] ?? t.cm[1] / 2}" aria-label="${t.unit}, ${n}">` : ''}`;
   const one = (k, n) => `<div class="side"><h3>${n}</h3>${t.deg ? `<button class="${v[k] == null ? 'go' : 'alt'} meas" data-act="measure" data-v="${k}">${v[k] == null ? 'Misura col telefono' : 'Misura di nuovo'}</button>${num(k, n)}<details class="eye"><summary>Senza sensori: rispondi a occhio</summary>${opts(k, t.opt)}</details>` : t.cm ? num(k, n) : opts(k, t.opt)}</div>`;
-  view.innerHTML = `<div class="stage"><div class="row" style="justify-content:space-between"><span>Prova ${i + 1} di ${TESTS.length}</span><button data-act="testquit" style="min-height:44px">Esci</button></div><h1>${t.name}</h1><svg id="hero" aria-hidden="true"></svg></div><div class="in"><p class="mute" style="margin-top:16px">${t.z ? ZONES[t.z] : 'Prova d’insieme'}</p><p>${t.how}</p>${t.cm ? `<p class="mute">${t.unit}. Usa il cursore o i tasti.</p>` : t.deg ? '<p class="mute">Alza il volume: la voce ti dice quando partire e quando è fatta.</p>' : ''}
+  view.innerHTML = `<div class="stage"><div class="row" style="justify-content:space-between"><span>Prova ${i + 1} di ${TESTS.length}</span><button data-act="testquit" style="min-height:44px">Esci</button></div><h1 style="padding-bottom:14px">${t.name}</h1></div><div class="media" id="tmedia"></div><div class="in"><div class="row" style="justify-content:space-between;margin-top:12px"><span class="mute" style="flex:1">${t.z ? ZONES[t.z] : 'Prova d’insieme'}</span><button class="alt" data-act="tdraw">${tDraw ? 'Vedi il video' : 'Vedi il disegno'}</button></div><p style="margin-top:12px">${t.how}</p>${!tDraw && VNOTE[t.k] ? `<p class="mute">${VNOTE[t.k]}</p>` : ''}${t.cm ? `<p class="mute">${t.unit}. Usa il cursore o i tasti.</p>` : t.deg ? '<p class="mute">Alza il volume: la voce ti dice quando partire e quando è fatta.</p>' : ''}
     ${t.one ? one('sx', 'Misura') : one('sx', 'Sinistra') + one('dx', 'Destra')}<label class="ck"><input type="checkbox" id="pain"${v.dolore ? ' checked' : ''}>Ho sentito dolore, non solo tiro</label>
     <div class="row" style="flex-wrap:nowrap;margin-top:8px">${i ? '<button class="alt" data-act="testback">Indietro</button>' : ''}<button class="go" id="next" data-act="testnext"${ready ? '' : ' disabled'}>${i == TESTS.length - 1 ? 'Vedi il risultato' : 'Avanti'}</button></div></div>`;
-  animate($('#hero'), t.ex, true);
+  tMedia?.end(); tMedia = Media($('#tmedia'), null, () => !tDraw); tMedia.set(t.ex, true);
   $('#pain').onchange = e => { v.dolore = e.target.checked; store.set('draft', draft); };
   for (const r of view.querySelectorAll('input[type=range]')) r.oninput = () => setVal(r.dataset.k, +r.value);
 }
@@ -136,7 +137,7 @@ async function measure(k) {
   if (!O) return toast('Questo dispositivo non ha i sensori: rispondi a occhio');
   if (O.requestPermission) { let ok; try { ok = await O.requestPermission(); } catch { ok = 'denied'; } if (ok != 'granted') return toast('Sensori non permessi. Chiudi e riapri l’app per riprovare, o rispondi a occhio'); }
   if (met || !draft || TESTS[draft.i] != t) return;
-  wake(); const feed = Meter({ turn: t.turn, side: k, prep: t.prep }), lato = k == 'sx' ? 'Sinistra' : 'Destra'; let seen = 0, last = null;
+  tMedia?.end(); tMedia = null; wake(); const feed = Meter({ turn: t.turn, side: k, prep: t.prep }), lato = k == 'sx' ? 'Sinistra' : 'Destra'; let seen = 0, last = null;
   over.className = 'play'; over.hidden = false;
   over.innerHTML = `<div class="top"><button data-act="mstop">Annulla</button><span></span></div><div class="media anim"><svg aria-hidden="true"></svg></div><div class="pbody"><h1>${t.name}</h1><span class="lato">${lato}</span><div class="phase" id="mph">Mettiti in posizione</div><div class="time" id="mt" role="timer">${t.prep}</div><p id="mh">${t.start}</p></div>`;
   animate(over.querySelector('svg'), t.ex, k == 'sx');
@@ -165,7 +166,7 @@ let ytReady; const loadYT = () => ytReady ??= new Promise((ok, no) => {
   const t = setTimeout(() => { ytReady = null; no(); }, 8000);
   window.onYouTubeIframeAPIReady = () => { clearTimeout(t); ok(window.YT); };
   const s = document.createElement('script'); s.src = 'https://www.youtube.com/iframe_api'; s.onerror = () => { clearTimeout(t); ytReady = null; no(); }; document.head.append(s); });
-function Media(box, onState) {
+function Media(box, onState, want = () => cfg.video) {
   let yt = null, live = false, ex = null, mirror = false, n = 0, dead = false, tok = 0, paused = false;
   box.innerHTML = '<svg aria-hidden="true"></svg><div class="hide" id="ytwrap"><div id="yt"></div></div>';
   const svg = box.querySelector('svg'), wrap = box.querySelector('#ytwrap');
@@ -175,19 +176,19 @@ function Media(box, onState) {
   const fail = () => { n++; if (n < list().length) load(n); else { try { yt.stopVideo(); } catch {} showVideo(false); } };
   function play() {
     const my = ++tok; n = 0;
-    if (!cfg.video || !list().length) { try { yt?.pauseVideo(); } catch {} return showVideo(false); }
+    if (!want() || !list().length) { try { yt?.pauseVideo(); } catch {} return showVideo(false); }
     if (live) { showVideo(true); load(0); return; }
     showVideo(false);
     if (yt) return;
-    loadYT().then(YT => { if (dead || yt) return; if (my != tok && !cfg.video) return;
+    loadYT().then(YT => { if (dead || yt) return; if (my != tok && !want()) return;
       yt = new YT.Player('yt', { videoId: list()[0].id, playerVars: { start: Math.floor(list()[0].a), controls: 0, disablekb: 1, iv_load_policy: 3, autoplay: 1, mute: 1, playsinline: 1, rel: 0, modestbranding: 1, cc_load_policy: 0 },
-        events: { onReady: () => { if (dead) return; live = true; yt.mute(); if (!cfg.video) return; n = 0; load(0); showVideo(true); if (paused) setTimeout(() => paused && yt.pauseVideo(), 400); },
+        events: { onReady: () => { if (dead) return; live = true; yt.mute(); if (!want()) return; n = 0; load(0); showVideo(true); if (paused) setTimeout(() => paused && yt.pauseVideo(), 400); },
           onError: fail, onStateChange: e => { if (e.data == 0) { yt.seekTo(clip?.a || 0, true); yt.playVideo(); } } } });
     }).catch(() => { if (!dead) { showVideo(false); toast('Video non raggiungibile: uso l’animazione'); } });
   }
   return { set(e, m) { const same = ex == e; ex = e; mirror = m; if (!same) play(); else if (box.classList.contains('anim')) animate(svg, ex, mirror); }, refresh: play,
-    pause(p) { paused = p; if (live && cfg.video && !box.classList.contains('anim')) try { p ? yt.pauseVideo() : yt.playVideo(); } catch {} },
-    time: () => { try { return live && cfg.video && !box.classList.contains('anim') ? { t: yt.getCurrentTime(), d: yt.getDuration(), clip } : null; } catch { return null; } },
+    pause(p) { paused = p; if (live && want() && !box.classList.contains('anim')) try { p ? yt.pauseVideo() : yt.playVideo(); } catch {} },
+    time: () => { try { return live && want() && !box.classList.contains('anim') ? { t: yt.getCurrentTime(), d: yt.getDuration(), clip } : null; } catch { return null; } },
     scrub(v) { paused = v != null; try { if (v != null) { yt.pauseVideo(); yt.seekTo(v, true); } else yt.playVideo(); } catch {} },
     recut() { clip = list().find(c => c.id == clip.id); paused = false; try { yt.seekTo(clip.a, true); yt.playVideo(); } catch {} },
     end() { dead = true; clearInterval(loopT); tok++; try { yt?.destroy(); } catch {} anim = null; } };
@@ -304,6 +305,7 @@ const A = {
   measure, mstop(v, b) { if (!b.dataset.sure) { b.dataset.sure = 1; b.textContent = 'Annullo?'; setTimeout(() => { if (b.isConnected) { delete b.dataset.sure; b.textContent = 'Annulla'; } }, 3000); return; } try { speechSynthesis.cancel(); } catch {} stopM(); },
   teststart() { draft = { ver: 2, i: 0, v: {} }; store.set('draft', draft); route(); }, testquit() { location.hash = 'oggi'; }, testback() { draft.i--; store.set('draft', draft); route(); },
   testnext() { if (draft.i < TESTS.length - 1) { draft.i++; store.set('draft', draft); return route(); } tests.push({ at: Date.now(), v: draft.v }); store.set('tests', tests); draft = null; store.set('draft', null); swaps = {}; location.hash = 'progressi'; toast('Test salvato'); },
+  tdraw() { tDraw = !tDraw; route(1); },
   opt: (v, b) => setVal(b.dataset.k, +v),
   step(v, b) { const t = TESTS[draft.i], k = b.dataset.k; setVal(k, (draft.v[t.k][k] ?? Math.round(rng(t)[1] / 2)) + +v); },
   del(v, b) { if (!b.dataset.sure) { b.dataset.sure = 1; b.textContent = 'Sicuro?'; b.classList.add('hot'); return; } if (b.dataset.k == 'test') { tests = tests.filter(t => t.at != v); store.set('tests', tests); } else { sessions = sessions.filter(t => t.at != v); store.set('sessions', sessions); } route(1); },
@@ -314,7 +316,7 @@ document.addEventListener('click', e => { const b = e.target.closest('[data-act]
 function route(keep) {
   const h = location.hash.slice(1), k = Object.hasOwn(V, h) ? h : 'oggi', y = view.scrollTop;
   for (const a of $('#tabs').children) a.toggleAttribute('aria-current', a.hash == '#' + k);
-  V[k](); view.scrollTop = keep === 1 ? y : 0;
+  tMedia?.end(); tMedia = null; V[k](); view.scrollTop = keep === 1 ? y : 0;
 }
 addEventListener('hashchange', () => route()); route();
 if ('serviceWorker' in navigator && /^https:|localhost/.test(location.origin)) navigator.serviceWorker.register('sw.js').catch(() => {});

@@ -141,4 +141,7 @@ const TESTS = [
     opt: [['Si muove di poco', 25], ['Circa a metà strada', 45], ['Due terzi della strada', 60], ['Quasi parallelo al pavimento', 80]] },
 ];
 // Prove della prima versione: servono solo a leggere i test già salvati
+// Il video della prova è in videos.js, voce test-codice. vnote: cosa guardare quando il video non è identico alla prova
+const VNOTE = { ancae: 'Nel video la gamba va da tutte e due le parti: qui conta solo quando il piede va verso l’altra gamba.', ancai: 'Nel video la gamba va da tutte e due le parti: qui conta solo quando il piede va in fuori.', alto: 'Nel video un’altra persona misura l’angolo: tu fai da solo, a terra e con le ginocchia piegate.', spalle: 'Nel video il braccio è su un rialzo a terra: tu fallo sul bordo del letto.', spalli: 'Nel video il braccio è su un rialzo a terra: tu fallo sul bordo del letto.', busto: 'Nel video manca il cuscino: tu tienilo tra le ginocchia.' };
+for (const t of TESTS) t.ex = { ...t.ex, id: 'test-' + t.k };
 const OLD = [{ k: 'fem', z: 'fem' }, { k: 'glu', z: 'glu' }, { k: 'tor', z: 'tor' }, { k: 'spa', z: 'spa', f: v => 100 - v * 3 }, { k: 'pet', z: 'pet', f: v => 100 - v * 3 }];

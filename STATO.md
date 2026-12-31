@@ -6,6 +6,7 @@ App web di mobilità: test ogni 30 giorni, flussi da 8/15/22 minuti sulle zone p
 - `data.js`: zone, 44 esercizi con animazione disegnata, sport, 13 prove del test (`TESTS`) e quelle della prima versione (`OLD`, solo per leggere i test salvati).
 - `data2.js`: 135 esercizi in una tabella, senza animazione (si vedono solo col video).
 - `videos.js`: per ogni esercizio i tratti YouTube `video:inizio:fine` in secondi.
+- Le prove del test hanno i loro video in `videos.js` (voci `test-…`), scelti da canali YouTube di fisioterapia. Mai pubblicare spezzoni dell'app GOWOD.
 - `flow.js`: punteggi e costruzione dei flussi. Blocchi da 60 o 120 secondi, anche per lato.
 - `sensor.js`: angoli dai sensori del telefono (inclinazione e rotazione), con riconoscimento di partenza e punto massimo.
 - `app.js`: schermate, lettore, allenamento guidato, dati salvati sul telefono.

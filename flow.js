@@ -19,13 +19,20 @@ function zoneScores(test) {
 const total = z => { const a = Object.values(z); return a.length ? Math.round(a.reduce((s, x) => s + x.avg, 0) / a.length) : null; };
 // Quanto una zona ha bisogno di lavoro: rigidità, più un extra se i due lati sono diversi
 const need = s => s ? 1 - s.avg / 100 + .6 * Math.abs(s.sx - s.dx) / 100 : .5;
-// Regola sui lati: il sinistro lavora sempre almeno quanto il destro. Se è chiaramente più rigido fa 2 minuti contro 1.
-const leftBehind = s => !!s && s.dx - s.sx >= 15;
+// Regola sui lati, scelta da chi usa l'app (lato): il lato da curare lavora sempre almeno quanto l'altro e, se è chiaramente più rigido, fa 2 minuti contro 1.
+// Con 'pari' il minuto in più va al lato più rigido, qualunque sia.
+const extraSide = (s, lato) => { if (!s) return null; const d = s.dx - s.sx, k = d >= 15 ? 'sx' : d <= -15 ? 'dx' : null; return lato == 'pari' || k == lato ? k : null; };
+// Consigli scritti per chi cura il sinistro: si girano per il destro, e con 'pari' si tolgono le frasi che parlano di un lato
+const guarda = (t, lato) => {
+  if (lato == 'dx') return t.replace(/sinistr|destr/gi, w => ({ sinistr: 'destr', destr: 'sinistr', Sinistr: 'Destr', Destr: 'Sinistr' })[w]);
+  if (lato == 'pari') return t.split(/(?<=[.!?]) /).filter(f => !/sinistr|destr/i.test(f)).join(' ') || 'Lavora allo stesso modo sui due lati.';
+  return t;
+};
 const favOf = (id, T) => Object.values(T).filter(s => s.t.fav?.includes(id)).sort((a, b) => a.avg - b.avg)[0];
 // Blocchi interi: 1 o 2 minuti, oppure 1 o 2 minuti per lato
 const workOf = o => o.bi ?? o.sx + o.dx;
 
-function buildFlow({ kind, sport, min, test, sessions = [], eq = [], off = [], swaps = {}, now = Date.now() }) {
+function buildFlow({ kind, sport, min, test, sessions = [], eq = [], off = [], swaps = {}, lato = 'sx', now = Date.now() }) {
   const Z = zoneScores(test), T = testScores(test), pre = kind == 'pre', daily = kind == 'daily';
   const lastZ = {}, lastE = {};
   for (const s of sessions) for (const id of s.ex || []) { const e = exById[id]; if (!e) continue; lastE[id] = Math.max(lastE[id] || 0, s.at); if (s.kind == 'daily') lastZ[e.z] = Math.max(lastZ[e.z] || 0, s.at); }
@@ -44,6 +51,7 @@ function buildFlow({ kind, sport, min, test, sessions = [], eq = [], off = [], s
   const fit = {}; for (const e of pool) { const s = favOf(e.id, T); fit[e.id] = s && Z[e.z] ? clamp((60 - s.avg) / 100, 0, .1) * .35 : 0; }
   // Per i lati conta la prova legata all'esercizio, se c'è, altrimenti la zona
   const sides = e => favOf(e.id, T) || Z[e.z];
+  const more = o => extraSide(sides(exById[o.id]), lato);
   const cnt = {}, items = [], maxDyn = daily ? Math.max(1, Math.round(min / 8)) : 99;
   let left = min;
   const nDyn = () => items.filter(e => e.d).length;
@@ -64,19 +72,19 @@ function buildFlow({ kind, sport, min, test, sessions = [], eq = [], off = [], s
   const out = list.map(({ e, from, alts }) => e.s ? { id: e.id, from, alts, sx: 1, dx: 1 } : { id: e.id, from, alts, bi: 1 });
   let used = out.reduce((s, o) => s + workOf(o), 0), long = 0;
   const E = o => exById[o.id], byNeed = out.slice().sort((a, b) => need(Z[E(b).z]) - need(Z[E(a).z]));
-  // Allunga di un minuto: prima il sinistro dove è più rigido, poi le posizioni tenute a due lati
-  const grow = o => { const e = E(o); if (e.d || e.cap) return false; if (e.s) { if (o.sx > 1 || !leftBehind(sides(e))) return false; o.sx = 2; } else { if (o.bi > 1) return false; o.bi = 2; } used++; long++; return true; };
+  // Allunga di un minuto: prima il lato da curare dove è più rigido, poi le posizioni tenute a due lati
+  const grow = o => { const e = E(o); if (e.d || e.cap) return false; if (e.s) { const k = more(o); if (!k || o[k] > 1) return false; o[k] = 2; } else { if (o.bi > 1) return false; o.bi = 2; } used++; long++; return true; };
   // Fa posto a un blocco lungo togliendo un minuto dove la zona resta comunque coperta
   const drop = (keep, force) => { const i = out.findLastIndex(o => o != keep && o.bi == 1 && (force ? byNeed.indexOf(o) >= byNeed.length / 2 : out.some(x => x != o && E(x).z == E(o).z))); if (i < 0) return false; byNeed.splice(byNeed.indexOf(out[i]), 1); out.splice(i, 1); used--; return true; };
   // Se un cambio a mano ha allungato il flusso, si torna alla durata scelta
   while (used > min && out.length > 1) { const o = byNeed.pop(); out.splice(out.indexOf(o), 1); used -= workOf(o); }
   for (const o of byNeed.slice()) { if (used >= min) break; grow(o); }
-  for (const o of byNeed.slice()) { if (long >= longs) break; if (!out.includes(o) || E(o).d || E(o).cap || (E(o).s ? !leftBehind(sides(E(o))) || o.sx > 1 : o.bi > 1)) continue; if (used >= min && !drop(o, E(o).s && !long)) continue; grow(o); }
+  for (const o of byNeed.slice()) { if (long >= longs) break; if (!out.includes(o) || E(o).d || E(o).cap || (E(o).s ? !more(o) || o[more(o)] > 1 : o.bi > 1)) continue; if (used >= min && !drop(o, E(o).s && !long)) continue; grow(o); }
   // Più raro: 2 minuti per lato, solo nel flusso lungo e solo per una zona molto rigida
-  if (daily && min == 22) { const o = byNeed.find(o => E(o).s && !E(o).d && !E(o).cap && o.dx == 1 && need(Z[E(o).z]) >= .6 && Z[E(o).z]); if (o) { const add = 4 - workOf(o); let ok = true; while (used + add > min && (ok = drop(o))); if (ok) { used += add; o.sx = o.dx = 2; } } }
+  if (daily && min == 22) { const o = byNeed.find(o => E(o).s && !E(o).d && !E(o).cap && workOf(o) < 4 && need(Z[E(o).z]) >= .6 && Z[E(o).z]); if (o) { const add = 4 - workOf(o); let ok = true; while (used + add > min && (ok = drop(o))); if (ok) { used += add; o.sx = o.dx = 2; } } }
   for (const o of byNeed) { if (used >= min) break; grow(o); }
   // Se con i filtri attivi restano minuti, si allungano anche gli altri blocchi fino a 2 minuti
-  for (const o of byNeed) { if (used >= min || E(o).cap) continue; if (o.bi == 1) { o.bi = 2; used++; } else if (o.sx == 1) { o.sx = 2; used++; } }
+  for (const o of byNeed) { if (used >= min || E(o).cap) continue; if (o.bi == 1) { o.bi = 2; used++; } else if (o.sx == 1 && o.dx == 1) { if (lato == 'pari' && !more(o) && used + 2 <= min) { o.sx = o.dx = 2; used += 2; } else { o[more(o) || (lato == 'dx' ? 'dx' : 'sx')] = 2; used++; } } }
   for (const o of out) for (const k of ['bi', 'sx', 'dx']) if (o[k] != null) o[k] *= 60;
   return { items: out, secs: used * 60, all: out.reduce((s, o) => s + workOf(o) + PREP + (o.bi ? 0 : SWITCH), 0), Z };
 }

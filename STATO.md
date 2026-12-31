@@ -14,7 +14,7 @@ App web di mobilità: test ogni 30 giorni, flussi da 8/15/22 minuti sulle zone p
 
 ## Scelte
 - Testi originali. I video si mostrano solo col lettore ufficiale di YouTube e non si scaricano.
-- Il lato sinistro lavora sempre almeno quanto il destro. Se è più rigido di 15 punti fa 2 minuti contro 1.
+- Lato da curare (`cfg.lato`: sx, dx, pari), scelto in fondo a Stretch. Lavora sempre almeno quanto l'altro; se è più rigido di 15 punti fa 2 minuti contro 1. Con `pari` il minuto in più va al lato più rigido. I consigli si scrivono per il sinistro: `guarda()` li gira o toglie le frasi sui lati.
 - Test: 60 = media delle persone sane, 20 punti = una deviazione standard. Senza studio adatto (`src` assente) la scala è una stima. Rotazione interna dell'anca: media a metà tra PMC8971043 (40) e PMC9657721 (27).
 - 8 prove si misurano in gradi col telefono: 5 secondi per mettersi in posizione, si azzera da fermo e conferma il valore solo se il numero mostrato resta uguale per 3 secondi (se cambia il conto riparte). Senza sensori si risponde a occhio.
 - Zona con più prove: metà media, metà prova peggiore. Gli esercizi in `fav` passano avanti se quella prova è sotto 60.
@@ -24,7 +24,7 @@ App web di mobilità: test ogni 30 giorni, flussi da 8/15/22 minuti sulle zone p
 
 ## Da fare
 0. Provare i sensori su un iPhone vero: finora provati solo con dati simulati.
-1. Lato da curare scelto da ogni persona (sinistro, destro, nessuno), al posto della regola fissa e nei testi di `data.js` e `data2.js`.
+1. App vera per iPhone (in attesa della scelta sull'account Apple).
 2. Altri esercizi, verso i 300.
 3. Staccarsi da YouTube: aggiungere a `videos.js` la possibilità di usare un file video proprio, un esercizio alla volta.
 
